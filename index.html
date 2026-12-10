@@ -14,7 +14,6 @@
 <style>
 :root{
   --cream:#F6EFE4; --paper:#FBF7F0; --sand:#E7D9C9; --ink:#494221; --ink-soft:#7a7356;
-  --sky:#9EB9D0; --blue:#3B78A0; --green:#A7BF7C; --pink:#DD8F88; --yellow:#F8BC52; --red:#D43A28;
   --serif:'Noto Serif TC', 'Songti TC', serif; --display:'Playfair Display', Georgia, serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -32,38 +31,38 @@ button{font-family:inherit;color:inherit}
   transform-origin:left center;transition:transform .55s cubic-bezier(.6,.05,.35,1),opacity .55s;backface-visibility:hidden}
 .page.out{transform:rotateY(-105deg);opacity:0;pointer-events:none}
 .page.in-start{transform:rotateY(12deg);opacity:0}
-.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:22px 26px 18px 34px;display:flex;flex-direction:column}
-.logo{display:block;height:42px;margin:0 auto 6px;object-fit:contain}
-.kicker{font-family:var(--display);font-style:italic;font-size:13px;letter-spacing:.12em;text-align:center;color:var(--ink-soft);margin:0}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 26px 14px 34px;display:flex;flex-direction:column}
+.logo{display:block;height:29px;margin:0 auto 6px;object-fit:contain}
+.kicker{font-family:var(--display);font-style:italic;font-size:12px;letter-spacing:.12em;text-align:center;color:var(--ink-soft);margin:0}
 .folio{text-align:center;font-family:var(--display);font-style:italic;font-size:12px;color:var(--ink-soft);padding:6px 0 10px;flex:none}
+.lang{position:absolute;top:12px;right:14px;z-index:20;border:1px solid rgba(73,66,33,.35);background:rgba(251,247,240,.9);border-radius:999px;font-size:12px;font-weight:600;padding:5px 11px;cursor:pointer;letter-spacing:.04em}
 h1,h2,h3{margin:0;font-weight:700;line-height:1.35}
-.title-en{font-family:var(--display);font-style:italic;font-weight:600;font-size:30px;line-height:1.15;text-align:center;margin:18px 0 6px}
-.title-zh{font-size:21px;text-align:center;margin:0 0 6px}
-.sub{font-family:var(--display);font-style:italic;font-size:14px;text-align:center;color:var(--ink-soft);margin:0 0 18px}
+.title{font-size:21px;text-align:center;margin:16px 0 8px}
+.title.lg{font-size:23px}
 p{line-height:1.8;font-size:15px;margin:0 0 12px}
 .center{text-align:center}
 .spacer{flex:1;min-height:12px}
 .rule{height:1px;background:rgba(73,66,33,.18);margin:16px 0;border:0}
 .note{font-size:12px;color:var(--ink-soft);line-height:1.7}
+.lead{font-size:16px;font-weight:700;text-align:center;line-height:1.7;margin:0 0 6px}
 
 /* ---------- 按鈕 ---------- */
 .btn{display:block;width:100%;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);font-size:16px;font-weight:600;padding:14px 18px;border-radius:999px;margin:8px 0;cursor:pointer;transition:transform .12s}
 .btn:active{transform:scale(.98)}
 .btn.ghost{background:transparent;color:var(--ink)}
 .btn.soft{background:var(--sand);border-color:var(--sand);color:var(--ink)}
-.link{display:block;background:none;border:0;text-decoration:underline;font-size:14px;color:var(--ink-soft);margin:10px auto;cursor:pointer;padding:6px}
+.link{display:block;background:none;border:0;text-decoration:underline;font-size:14px;color:var(--ink-soft);margin:8px auto;cursor:pointer;padding:6px}
 .row-links{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin-top:6px}
 .row-links a{font-size:13px;color:var(--ink-soft)}
 
 /* ---------- 輸入 ---------- */
-.field{width:100%;font-family:inherit;font-size:18px;padding:14px 16px;border:1.5px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);text-align:center;margin:6px 0 4px;outline:none}
-.hint{font-size:12px;color:var(--ink-soft);text-align:center;margin:0 0 10px}
+.field{width:100%;font-family:inherit;font-size:18px;padding:14px 16px;border:1.5px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);text-align:center;margin:10px 0 4px;outline:none}
 
 /* ---------- 測驗 ---------- */
-.progress{display:flex;gap:5px;margin:4px 0 18px}
+.progress{display:flex;gap:5px;margin:10px 0 18px}
 .progress i{flex:1;height:4px;border-radius:4px;background:rgba(73,66,33,.15)}
 .progress i.on{background:var(--ink)}
-.chapter{font-family:var(--display);font-style:italic;font-size:13px;color:var(--ink-soft);margin:0 0 4px}
+.chapter{font-family:var(--serif);font-size:13px;color:var(--ink-soft);margin:0 0 4px}
 .q{font-size:19px;line-height:1.6;margin:0 0 18px}
 .opt{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid rgba(73,66,33,.25);border-radius:16px;padding:14px 16px;margin:0 0 10px;font-size:15px;line-height:1.6;cursor:pointer;transition:all .15s}
 .opt.sel{border-color:var(--ink);background:var(--ink);color:var(--paper)}
@@ -72,8 +71,7 @@ p{line-height:1.8;font-size:15px;margin:0 0 12px}
 /* ---------- 結果 ---------- */
 .piece-wrap{display:flex;justify-content:center;margin:6px 0 10px}
 .piece-wrap svg{overflow:visible}
-.role-zh{font-size:26px;text-align:center;margin:4px 0 2px}
-.role-en{font-family:var(--display);font-style:italic;font-size:16px;text-align:center;color:var(--ink-soft);margin:0 0 10px}
+.role-name{font-size:26px;text-align:center;margin:4px 0 8px}
 .tagline{text-align:center;font-size:16px;margin:0 0 16px}
 .box{background:#fff;border-radius:16px;padding:14px 16px;margin:0 0 12px;border:1px solid rgba(73,66,33,.12)}
 .box h3{font-size:14px;margin:0 0 6px;color:var(--ink-soft);font-weight:600}
@@ -84,16 +82,17 @@ p{line-height:1.8;font-size:15px;margin:0 0 12px}
 .dim b{display:block;font-size:13px}
 .dim span{font-size:14px;line-height:1.7}
 .bars{display:grid;gap:6px;margin-top:4px}
-.bar{display:grid;grid-template-columns:78px 1fr 34px;align-items:center;gap:8px;font-size:12.5px}
+.bar{display:grid;grid-template-columns:104px 1fr 34px;align-items:center;gap:8px;font-size:12.5px}
 .bar em{height:8px;border-radius:8px;background:rgba(73,66,33,.1);overflow:hidden;display:block}
 .bar em i{display:block;height:100%;border-radius:8px}
 .quote{font-size:18px;text-align:center;line-height:1.7;margin:6px 0 4px}
-.thanks{font-family:var(--serif);font-size:14px;text-align:center;color:var(--ink-soft);margin:0 0 12px}
-.pair-name{font-size:24px;text-align:center;margin:0 0 2px}
-.pair-en{font-family:var(--display);font-style:italic;font-size:16px;text-align:center;color:var(--ink-soft);margin:0 0 12px}
+.thanks{font-size:14px;text-align:center;color:var(--ink-soft);margin:0 0 12px}
+.pair-name{font-size:24px;text-align:center;margin:0 0 12px}
 .qcard{border:1.5px dashed var(--ink);border-radius:16px;padding:14px 16px;text-align:center;margin:0 0 12px;background:var(--cream)}
-.qcard small{display:block;font-family:var(--display);font-style:italic;font-size:12px;color:var(--ink-soft);margin-bottom:4px}
-.badge{display:inline-block;font-size:12px;padding:3px 10px;border-radius:999px;background:var(--sand);margin:0 auto 10px}
+.qcard small{display:block;font-size:12px;color:var(--ink-soft);margin-bottom:4px}
+.badge{display:inline-block;font-size:12px;padding:3px 10px;border-radius:999px;background:var(--sand);margin:0 auto 6px}
+.ending{text-align:center;margin:4px 0 14px}
+.ending b{display:block;font-size:17px;line-height:1.7}
 .pop{animation:pop .7s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes pop{from{transform:translateY(16px) scale(.85);opacity:0}to{transform:none;opacity:1}}
 .slide-l{animation:slideL .9s cubic-bezier(.2,1,.3,1) both}
@@ -115,185 +114,209 @@ p{line-height:1.8;font-size:15px;margin:0 0 12px}
 </style>
 </head>
 <body>
-<main class="book" id="book"></main>
+<main class="book" id="book"><button class="lang" id="langBtn" onclick="toggleLang()">EN</button></main>
 
 <div class="modal" id="imgModal">
-  <img id="modalImg" alt="友誼拼圖圖片">
-  <p id="modalTip">長按圖片，選「加入照片」儲存</p>
-  <a class="btn soft" id="dlBtn" download="human-space-pieces.png" style="text-align:center;text-decoration:none">下載圖片</a>
-  <button class="btn ghost" style="color:#fff;border-color:#fff" onclick="closeModal('imgModal')">關閉</button>
+  <img id="modalImg" alt="">
+  <p id="modalTip"></p>
+  <a class="btn soft" id="dlBtn" download="human-space-pieces.png" style="text-align:center;text-decoration:none"></a>
+  <button class="btn ghost" id="closeImg" style="color:#fff;border-color:#fff" onclick="closeModal('imgModal')"></button>
 </div>
 <div class="modal" id="linkModal">
-  <p>複製下面的連結，傳給朋友</p>
+  <p id="copyTip"></p>
   <textarea class="copybox" id="copyArea" rows="4" readonly></textarea>
-  <button class="btn soft" onclick="copyFromBox()">複製連結</button>
-  <button class="btn ghost" style="color:#fff;border-color:#fff" onclick="closeModal('linkModal')">關閉</button>
+  <button class="btn soft" id="copyBtn" onclick="copyFromBox()"></button>
+  <button class="btn ghost" id="closeLink" style="color:#fff;border-color:#fff" onclick="closeModal('linkModal')"></button>
 </div>
 <div class="toast" id="toast"></div>
 
 <script>
 /* =========================================================
-   設定：圖片（暫用 HSP 測驗角色圖，之後換成新插畫只要改這裡）
+   設定
    ========================================================= */
 var LOGO = 'https://human-space-hms.github.io/HSP/logo.png';
-// 插畫：和 index.html 放在同一層（不開資料夾）。檔案還沒上傳前，會自動用色塊代替。
-var ASSET_BASE = '';
-var SCENES = ['bg-1.jpg','bg-2.jpg','bg-3.jpg'];   // 背景場景，2048×2048，要加第 4 張就加 'bg-4.jpg'
-var POSES = 2;                                       // 每個角色的姿勢數，有 3 種就改成 3
-var CHAR_FILE = {M:'memory',H:'heart',A:'action',E:'easy'}; // 角色檔名：memory-1.png、memory-2.png…
-function charSrc(role,pose){ return ASSET_BASE+CHAR_FILE[role]+'-'+(pose+1)+'.png'; }
-function sceneSrc(i){ return ASSET_BASE+SCENES[i]; }
 var LINKS = {
   ig: 'https://www.instagram.com/humanspace____/',
   support: 'https://human-space-hms.github.io/Library/support-notes.html',
   library: 'https://human-space-hms.github.io/Library/index.html'
 };
-var MAX_PIECES = 3; // 年度拼圖：你＋3 位最親密的朋友，共 4 塊（2×2）
+// 插畫：和 index.html 放在同一層（不開資料夾）。檔案還沒上傳前，會自動用色塊代替。
+var ASSET_BASE = '';
+var SCENES = ['bg-1.jpg','bg-2.jpg','bg-3.jpg','bg-4.jpg','bg-5.jpg','bg-6.jpg']; // 2048×2048
+var POSES = 2;                                       // 每個角色的姿勢數，有 3 種就改成 3
+var CHAR_FILE = {M:'memory',H:'heart',A:'action',E:'easy'}; // memory-1.png、memory-2.png…
+var MAX_PIECES = 3;   // 年度拼圖：你＋3 位最親密的朋友，共 4 塊（2×2）
+var YEAR = '2026';
+
+/* =========================================================
+   語言
+   ========================================================= */
+var LANG_KEY='hsPieces.lang', LANG='zh';
+try{ LANG=localStorage.getItem(LANG_KEY) || ((navigator.language||'zh').toLowerCase().indexOf('zh')===0?'zh':'en'); }catch(e){}
+function t(zh,en){ return LANG==='en'? en : zh; }
+function L(o){ return o? (LANG==='en'? o.en : o.zh) : ''; }  // 內容物件 {zh,en}
+function toggleLang(){
+  LANG = LANG==='en'?'zh':'en';
+  try{ localStorage.setItem(LANG_KEY,LANG); }catch(e){}
+  applyChrome(); if(curView) curView();
+}
+function applyChrome(){
+  document.documentElement.lang = LANG==='en'?'en':'zh-Hant';
+  document.getElementById('langBtn').textContent = LANG==='en'?'中文':'EN';
+  document.getElementById('closeImg').textContent = t('關閉','Close');
+  document.getElementById('closeLink').textContent = t('關閉','Close');
+  document.getElementById('dlBtn').textContent = t('下載圖片','Download image');
+  document.getElementById('copyTip').textContent = t('複製下面的連結，傳給朋友','Copy the link below and send it to your friend');
+  document.getElementById('copyBtn').textContent = t('複製連結','Copy link');
+}
 
 /* =========================================================
    內容：角色、題目、雙人組合
    ========================================================= */
 var ORDER = ['M','H','A','E'];
 var ROLES = {
-  M:{zh:'記憶收藏家',en:'The Memory Keeper',color:'#F8BC52',img:'wonder-collector.png',
-     tag:'你記得的，比你說出口的還多。',
-     desc:'你是朋友圈裡的那本相簿。誰的生日、那年一起去的海邊、某個人隨口說過的願望，你都好好收著。對你來說，友情是一起累積的時間，而你負責讓這些時間不被忘記。',
-     strength:'讓朋友感覺「被記得」',
-     remind:'回憶很珍貴，也別忘了告訴朋友你現在的心情。',
-     psych:'心理學研究自傳式記憶時發現，和別人一起回想共同經歷，有拉近彼此距離的社會功能（Alea & Bluck, 2003）。你收藏的每段回憶，都在默默維繫友情。',
-     vow:'我替我們記得每一個好日子。',
-     thanks:['謝謝你，讓我今年的相簿多了好多頁。','謝謝你出現在我今年最喜歡的那些回憶裡。'],
-     many:'你身邊有 {n} 位記憶收藏家，你的故事被好好記得了。'},
-  H:{zh:'情緒接球手',en:'The Heart Catcher',color:'#DD8F88',img:'deep-diver.png',
-     tag:'你接得住別人的心事。',
-     desc:'朋友最狼狽的時候，第一個想到的常常是你。你不急著給答案，而是先把對方的情緒接住。在你身邊，大家可以不用假裝自己很好。',
-     strength:'讓朋友感覺「被理解」',
-     remind:'接住別人之前，也記得把自己的心事交給信任的人。',
-     psych:'心理學把傾聽、同理與陪伴稱為「情緒支持」，是人們面對壓力時最需要的支持之一（House, 1981）。',
-     vow:'你可以在我這裡，好好地不好。',
-     thanks:['謝謝你今年願意把心事交給我。','謝謝你，讓我知道說出真心話是安全的。'],
-     many:'你身邊有 {n} 位情緒接球手，你的心事一直有人接住。'},
-  A:{zh:'行動應援派',en:'The Action Ally',color:'#3B78A0',img:'little-noticer.png',
-     tag:'你的在乎，會直接出現在門口。',
-     desc:'朋友搬家、生病、需要人壯膽的時候，你總是第一個到。你用行動表達關心，也最常把「改天約」變成真的見面。有你在，事情就會開始動起來。',
-     strength:'讓朋友感覺「被支持」',
-     remind:'有時候朋友只需要你陪著，不一定需要你解決問題。',
-     psych:'實際的幫忙在心理學裡叫「工具性支持」（House, 1981）。研究也估計，從認識到變成好朋友，大約需要一起度過 200 小時以上（Hall, 2019），而你最常讓這些時間發生。',
-     vow:'需要我的時候，我就在。',
-     thanks:['謝謝你今年陪我把好多「改天」變成「今天」。','謝謝你，每次都說到就到地陪著我。'],
-     many:'你身邊有 {n} 位行動應援派，你需要時總有人出現。'},
-  E:{zh:'自在連線者',en:'The Easy Connector',color:'#A7BF7C',img:'quiet-seeker.png',
-     tag:'和你在一起，不用很努力。',
-     desc:'你們可以很久不聯絡，一見面卻像昨天才分開。你讓友情沒有壓力，一個梗、一張迷因就能接上線。在你身邊，大家都能做最自在的自己。',
-     strength:'讓朋友感覺「很放鬆」',
-     remind:'輕鬆很好，偶爾也讓朋友知道他對你有多重要。',
-     psych:'研究發現，朋友分享好消息時，熱情地接住對方（而不是淡淡帶過），會讓關係更親近（Gable et al., 2004）。你的輕鬆與幽默，就是大家想跟你分享的原因。',
-     vow:'不管多久沒見，我們都還是我們。',
-     thanks:['謝謝你今年讓我笑得那麼多。','謝謝你，讓我在你面前可以很放鬆。'],
-     many:'你身邊有 {n} 位自在連線者，你的生活一直有人陪你笑。'}
+  M:{color:'#F8BC52', name:{zh:'記憶收藏家',en:'The Memory Keeper'},
+     tag:{zh:'你記得的，比你說出口的還多。',en:'You remember more than you say.'},
+     desc:{zh:'你是朋友圈裡的那本相簿。誰的生日、那年一起去的海邊、某個人隨口說過的願望，你都好好收著。對你來說，友情是一起累積的時間，而你負責讓這些時間不被忘記。',
+           en:'You’re the photo album of your friend group. Birthdays, that beach trip, a wish someone mentioned in passing — you keep them all. To you, friendship is time collected together, and you make sure none of it is forgotten.'},
+     strength:{zh:'讓朋友感覺「被記得」',en:'Makes friends feel remembered'},
+     remind:{zh:'回憶很珍貴，也別忘了告訴朋友你現在的心情。',en:'Memories are precious — don’t forget to share how you feel right now, too.'},
+     psych:{zh:'心理學研究自傳式記憶時發現，和別人一起回想共同經歷，有拉近彼此距離的社會功能（Alea & Bluck, 2003）。你收藏的每段回憶，都在默默維繫友情。',
+            en:'Research on autobiographical memory suggests that recalling shared experiences together brings people closer (Alea & Bluck, 2003). Every memory you keep quietly holds your friendships together.'},
+     vow:{zh:'我替我們記得每一個好日子。',en:'I’ll remember every good day for us.'},
+     thanks:[{zh:'謝謝你，讓我今年的相簿多了好多頁。',en:'Thank you for adding so many pages to my album this year.'},{zh:'謝謝你出現在我今年最喜歡的那些回憶裡。',en:'Thank you for being in my favourite memories of this year.'}],
+     many:{zh:'你身邊有 {n} 位記憶收藏家，你的故事被好好記得了。',en:'You have {n} Memory Keeper(s) around you — your story is well remembered.'}},
+  H:{color:'#DD8F88', name:{zh:'情緒接球手',en:'The Heart Catcher'},
+     tag:{zh:'你接得住別人的心事。',en:'You catch what others carry in their hearts.'},
+     desc:{zh:'朋友最狼狽的時候，第一個想到的常常是你。你不急著給答案，而是先把對方的情緒接住。在你身邊，大家可以不用假裝自己很好。',
+           en:'When friends are at their lowest, you’re often the first person they think of. You don’t rush to fix things — you catch the feeling first. Around you, people don’t have to pretend they’re fine.'},
+     strength:{zh:'讓朋友感覺「被理解」',en:'Makes friends feel understood'},
+     remind:{zh:'接住別人之前，也記得把自己的心事交給信任的人。',en:'Before catching others, remember to hand your own worries to someone you trust.'},
+     psych:{zh:'心理學把傾聽、同理與陪伴稱為「情緒支持」，是人們面對壓力時最需要的支持之一（House, 1981）。',
+            en:'Psychologists call listening, empathy and presence “emotional support” — one of the kinds of support people need most under stress (House, 1981).'},
+     vow:{zh:'你可以在我這裡，好好地不好。',en:'With me, you’re allowed to not be okay.'},
+     thanks:[{zh:'謝謝你今年願意把心事交給我。',en:'Thank you for trusting me with your heart this year.'},{zh:'謝謝你，讓我知道說出真心話是安全的。',en:'Thank you for showing me it’s safe to say what I really feel.'}],
+     many:{zh:'你身邊有 {n} 位情緒接球手，你的心事一直有人接住。',en:'You have {n} Heart Catcher(s) around you — your feelings are always caught.'}},
+  A:{color:'#3B78A0', name:{zh:'行動應援派',en:'The Action Ally'},
+     tag:{zh:'你的在乎，會直接出現在門口。',en:'Your care shows up at the door.'},
+     desc:{zh:'朋友搬家、生病、需要人壯膽的時候，你總是第一個到。你用行動表達關心，也最常把「改天約」變成真的見面。有你在，事情就會開始動起來。',
+           en:'When friends move house, fall ill or need courage, you’re the first to arrive. You show care through action, and you turn “let’s catch up sometime” into an actual plan. With you around, things start to move.'},
+     strength:{zh:'讓朋友感覺「被支持」',en:'Makes friends feel supported'},
+     remind:{zh:'有時候朋友只需要你陪著，不一定需要你解決問題。',en:'Sometimes friends just need you there — not a solution.'},
+     psych:{zh:'實際的幫忙在心理學裡叫「工具性支持」（House, 1981）。研究也估計，從認識到變成好朋友，大約需要一起度過 200 小時以上（Hall, 2019），而你最常讓這些時間發生。',
+            en:'Practical help is called “instrumental support” in psychology (House, 1981). Research also estimates it takes over 200 hours together to become close friends (Hall, 2019) — and you’re the one who makes those hours happen.'},
+     vow:{zh:'需要我的時候，我就在。',en:'When you need me, I’m there.'},
+     thanks:[{zh:'謝謝你今年陪我把好多「改天」變成「今天」。',en:'Thank you for turning so many “some day”s into “today” this year.'},{zh:'謝謝你，每次都說到就到地陪著我。',en:'Thank you for always showing up for me.'}],
+     many:{zh:'你身邊有 {n} 位行動應援派，你需要時總有人出現。',en:'You have {n} Action Ally(s) around you — someone always shows up when you need them.'}},
+  E:{color:'#A7BF7C', name:{zh:'自在連線者',en:'The Easy Connector'},
+     tag:{zh:'和你在一起，不用很努力。',en:'Being with you takes no effort.'},
+     desc:{zh:'你們可以很久不聯絡，一見面卻像昨天才分開。你讓友情沒有壓力，一個梗、一張迷因就能接上線。在你身邊，大家都能做最自在的自己。',
+           en:'You can go months without talking and pick up as if it were yesterday. You keep friendship pressure-free — one joke or meme and you’re connected again. Around you, everyone gets to be their most relaxed self.'},
+     strength:{zh:'讓朋友感覺「很放鬆」',en:'Makes friends feel at ease'},
+     remind:{zh:'輕鬆很好，偶爾也讓朋友知道他對你有多重要。',en:'Easy is lovely — now and then, let friends know how much they mean to you.'},
+     psych:{zh:'研究發現，朋友分享好消息時，熱情地接住對方（而不是淡淡帶過），會讓關係更親近（Gable et al., 2004）。你的輕鬆與幽默，就是大家想跟你分享的原因。',
+            en:'Research shows that responding enthusiastically when a friend shares good news — rather than brushing past it — brings people closer (Gable et al., 2004). Your lightness and humour are why people want to share with you.'},
+     vow:{zh:'不管多久沒見，我們都還是我們。',en:'No matter how long it’s been, we’re still us.'},
+     thanks:[{zh:'謝謝你今年讓我笑得那麼多。',en:'Thank you for making me laugh so much this year.'},{zh:'謝謝你，讓我在你面前可以很放鬆。',en:'Thank you for letting me be so relaxed around you.'}],
+     many:{zh:'你身邊有 {n} 位自在連線者，你的生活一直有人陪你笑。',en:'You have {n} Easy Connector(s) around you — someone is always there to laugh with you.'}}
 };
 
 var DIMS = [
-  {zh:'分享的方式',en:'Opening Up',lines:{
-    M:'你習慣把生活存成故事，等見面時一次說給對方聽。',
-    H:'你願意說出真實感受，也讓朋友知道他們可以對你這樣做。',
-    A:'比起說，你更常用「一起做點什麼」來分享生活。',
-    E:'你分享得很輕，但重要的事，懂你的人都接得到。'}},
-  {zh:'關心的方式',en:'Showing Up',lines:{
-    M:'你的關心藏在細節裡：你記得他說過的小事。',
-    H:'你的關心是先聽，不急著給答案。',
-    A:'你的關心有行動力：別人還在想，你已經出現了。',
-    E:'你的關心是讓對方放鬆，不讓相處變成壓力。'}},
-  {zh:'維繫的方式',en:'Staying Connected',lines:{
-    M:'你用回憶和紀念日，把友情一頁一頁收好。',
-    H:'你用深聊維繫友情，久久一次也能聊進心裡。',
-    A:'你用見面和計畫維繫友情，讓「改天」變成「這天」。',
-    E:'你們不必天天聯絡，一聯絡就回到熟悉的頻率。'}},
-  {zh:'修補的方式',en:'Finding Our Way Back',lines:{
-    M:'遇到摩擦時，你會想起你們一起走過的路。',
-    H:'遇到摩擦時，你相信把話說開是最好的修補。',
-    A:'遇到摩擦時，你會用行動先跨出那一步。',
-    E:'遇到摩擦時，你給彼此空間，讓事情自然回到原位。'}}
+  {name:{zh:'分享的方式',en:'Opening Up'},lines:{
+    M:{zh:'你習慣把生活存成故事，等見面時一次說給對方聽。',en:'You save life up as stories, to tell in full when you meet.'},
+    H:{zh:'你願意說出真實感受，也讓朋友知道他們可以對你這樣做。',en:'You share how you really feel — and let friends know they can do the same with you.'},
+    A:{zh:'比起說，你更常用「一起做點什麼」來分享生活。',en:'Rather than talk, you share life by doing things together.'},
+    E:{zh:'你分享得很輕，但重要的事，懂你的人都接得到。',en:'You share lightly, but the important things always reach those who know you.'}}},
+  {name:{zh:'關心的方式',en:'Showing Up'},lines:{
+    M:{zh:'你的關心藏在細節裡：你記得他說過的小事。',en:'Your care lives in the details: you remember the little things they said.'},
+    H:{zh:'你的關心是先聽，不急著給答案。',en:'Your care starts with listening, not answers.'},
+    A:{zh:'你的關心有行動力：別人還在想，你已經出現了。',en:'Your care moves: while others are still thinking, you’ve already shown up.'},
+    E:{zh:'你的關心是讓對方放鬆，不讓相處變成壓力。',en:'Your care helps people relax, so time together never feels like pressure.'}}},
+  {name:{zh:'維繫的方式',en:'Staying Connected'},lines:{
+    M:{zh:'你用回憶和紀念日，把友情一頁一頁收好。',en:'You keep friendship page by page, with memories and anniversaries.'},
+    H:{zh:'你用深聊維繫友情，久久一次也能聊進心裡。',en:'You stay close through deep talks — even rare ones reach the heart.'},
+    A:{zh:'你用見面和計畫維繫友情，讓「改天」變成「這天」。',en:'You stay close through plans and meet-ups, turning “some day” into “this day”.'},
+    E:{zh:'你們不必天天聯絡，一聯絡就回到熟悉的頻率。',en:'You don’t need to talk every day — when you do, you’re right back in tune.'}}},
+  {name:{zh:'修補的方式',en:'Finding Our Way Back'},lines:{
+    M:{zh:'遇到摩擦時，你會想起你們一起走過的路。',en:'When there’s friction, you remember the road you’ve walked together.'},
+    H:{zh:'遇到摩擦時，你相信把話說開是最好的修補。',en:'When there’s friction, you believe talking it through is the best repair.'},
+    A:{zh:'遇到摩擦時，你會用行動先跨出那一步。',en:'When there’s friction, you take the first step through action.'},
+    E:{zh:'遇到摩擦時，你給彼此空間，讓事情自然回到原位。',en:'When there’s friction, you give each other space and let things settle back.'}}}
 ];
 
 // 每題 4 個選項各對應一個角色；dim = 所屬面向
 var QUESTIONS = [
-  {dim:0,q:'終於有一件好事發生了（例如拿到想要的機會），你的第一個反應是？',opts:{
-    M:'先截圖存起來，打算見面時從頭到尾講一遍',
-    H:'馬上傳訊息給最懂你的那個人，好想聽他的反應',
-    A:'直接約大家出來慶祝，地點你都想好了',
-    E:'在群組丟一句「欸我跟你們說」，然後就去忙了'}},
-  {dim:0,q:'心情很低落的晚上，你通常怎麼讓朋友知道？',opts:{
-    M:'傳一張以前的合照：「好想回到那時候」',
-    H:'直接說：「我今天有點不好，可以聊聊嗎？」',
-    A:'不太說，但會約朋友出來做點事轉移注意力',
-    E:'發一則看似無關的限動，懂的人自然會來問'}},
-  {dim:1,q:'朋友說：「我最近好累。」你會？',opts:{
-    M:'想起他上次說喜歡的那家甜點，默默記下來',
-    H:'先問「是哪一種累？」然後好好聽他說',
-    A:'直接問：「需要我幫你做什麼？」',
-    E:'傳一支好笑的影片：「先笑一下再說」'}},
-  {dim:1,q:'朋友的生日快到了，你的準備是？',opts:{
-    M:'整理你們這一年的照片，做成小小的回憶冊',
-    H:'寫一張長長的卡片，把平常說不出口的話寫進去',
-    A:'一手包辦慶生計畫，連蛋糕都訂好了',
-    E:'零點準時傳訊息，再約一頓輕鬆的飯'}},
-  {dim:2,q:'好一陣子沒聯絡的朋友，你們通常怎麼重新接上線？',opts:{
-    M:'你記得他的近況和紀念日，找個理由傳訊息',
-    H:'約個時間好好聊，把這段日子的心情補上',
-    A:'直接問：「下週六有空嗎？見面吧！」',
-    E:'一句「欸～」，就像昨天才見過一樣'}},
-  {dim:2,q:'你們的友情，最像哪一樣東西？',opts:{
-    M:'一本越寫越厚的相簿',
-    H:'一盞半夜也會亮著的燈',
-    A:'一張說走就走的車票',
-    E:'一件穿再久都舒服的舊T恤'}},
-  {dim:3,q:'你和朋友之間有點小誤會，氣氛有點尷尬。你會？',opts:{
-    M:'想起你們一起經歷過的事，提醒自己這段友情值得',
-    H:'主動說：「我們可以聊聊剛剛的事嗎？」',
-    A:'先用行動示好，例如帶他最愛的飲料出現',
-    E:'給彼此一點空間，過幾天再像平常一樣聊天'}},
-  {dim:3,q:'吵架之後，什麼最能讓你們和好？',opts:{
-    M:'想起「我們是一起走過很多事的人」',
-    H:'一次誠實的對話，把感受好好說清楚',
-    A:'一起去做一件事，例如去吃你們常去的那家店',
-    E:'一個只有你們懂的梗，笑出來就沒事了'}}
+  {dim:0,q:{zh:'今天發生了一件好事，你會怎麼跟好友分享？',en:'Something good happened today. How do you share it with your close friends?'},opts:{
+    H:{zh:'馬上傳詳細的經過給朋友，分享我的喜悅',en:'Message a friend right away with every detail — I want to share the joy'},
+    E:{zh:'在群組分享「大會報告！跟你們說！」',en:'Post in the group chat: “Big announcement, everyone!”'},
+    A:{zh:'直接約大家出來慶祝，地點都想好了！',en:'Get everyone out to celebrate — I’ve already picked the place!'},
+    M:{zh:'先說個大概，見面時再從頭到尾說一遍',en:'Give the gist now, then tell the whole story when we meet'}}},
+  {dim:0,q:{zh:'心情很低落的晚上，你通常怎麼讓朋友知道？',en:'On a low evening, how do you usually let friends know?'},opts:{
+    M:{zh:'傳一張以前的合照：「好想回到那時候」',en:'Send an old photo of us: “I miss those days”'},
+    H:{zh:'直接說：「我今天有點不好，可以聊聊嗎？」',en:'Say it straight: “I’m not doing great today — can we talk?”'},
+    A:{zh:'不太說，但會約朋友出來做點事轉移注意力',en:'Don’t say much, but suggest doing something together to take my mind off it'},
+    E:{zh:'發一則看似無關的限動，懂的人自然會來問',en:'Post a seemingly random story — the ones who get it will reach out'}}},
+  {dim:1,q:{zh:'朋友說：「我最近好累。」你會？',en:'A friend says, “I’ve been so tired lately.” You…'},opts:{
+    M:{zh:'想起他上次說喜歡的那家甜點，默默記下來',en:'Remember the dessert they said they loved, and make a quiet note'},
+    H:{zh:'先問「是哪一種累？」然後好好聽他說',en:'Ask “What kind of tired?” and really listen'},
+    A:{zh:'直接問：「需要我幫你做什麼？」',en:'Ask straight away: “What can I take off your plate?”'},
+    E:{zh:'傳一支好笑的影片：「先笑一下再說」',en:'Send a funny video: “Laugh first, talk later”'}}},
+  {dim:1,q:{zh:'朋友的生日快到了，你的準備是？',en:'A friend’s birthday is coming up. What’s your plan?'},opts:{
+    M:{zh:'整理你們這一年的照片，做成小小的回憶冊',en:'Put together a little album of your photos from this year'},
+    H:{zh:'寫一張長長的卡片，把平常說不出口的話寫進去',en:'Write a long card saying what you usually can’t say out loud'},
+    A:{zh:'一手包辦慶生計畫，連蛋糕都訂好了',en:'Run the whole celebration — the cake is already ordered'},
+    E:{zh:'零點準時傳訊息，再約一頓輕鬆的飯',en:'Message at midnight sharp, then plan a relaxed dinner'}}},
+  {dim:2,q:{zh:'好一陣子沒聯絡的朋友，你們通常怎麼重新接上線？',en:'With a friend you haven’t talked to in a while, how do you reconnect?'},opts:{
+    M:{zh:'你記得他的近況和紀念日，找個理由傳訊息',en:'You remember their news and anniversaries, and find a reason to message'},
+    H:{zh:'約個時間好好聊，把這段日子的心情補上',en:'Set a time for a proper catch-up on everything you’ve both been feeling'},
+    A:{zh:'直接問：「下週六有空嗎？見面吧！」',en:'Just ask: “Free next Saturday? Let’s meet!”'},
+    E:{zh:'一句「欸～」，就像昨天才見過一樣',en:'One “heyyy” and it’s like you saw each other yesterday'}}},
+  {dim:2,q:{zh:'你們的友情，最像哪一樣東西？',en:'Your friendship is most like…'},opts:{
+    M:{zh:'一本越寫越厚的相簿',en:'A photo album that keeps getting thicker'},
+    H:{zh:'一盞半夜也會亮著的燈',en:'A lamp that stays on even at midnight'},
+    A:{zh:'一張說走就走的車票',en:'A ticket for a spontaneous trip'},
+    E:{zh:'一件穿再久都舒服的舊T恤',en:'An old T-shirt that only gets more comfortable'}}},
+  {dim:3,q:{zh:'你和朋友之間有點小誤會，氣氛有點尷尬。你會？',en:'There’s a small misunderstanding and things feel awkward. You…'},opts:{
+    M:{zh:'想起你們一起經歷過的事，提醒自己這段友情值得',en:'Think back on all you’ve been through, and remind yourself this friendship is worth it'},
+    H:{zh:'主動說：「我們可以聊聊剛剛的事嗎？」',en:'Say first: “Can we talk about what just happened?”'},
+    A:{zh:'先用行動示好，例如帶他最愛的飲料出現',en:'Make a gesture — show up with their favourite drink'},
+    E:{zh:'給彼此一點空間，過幾天再像平常一樣聊天',en:'Give each other some space, then chat as usual in a few days'}}},
+  {dim:3,q:{zh:'吵架之後，什麼最能讓你們和好？',en:'After an argument, what helps you make up the most?'},opts:{
+    M:{zh:'想起「我們是一起走過很多事的人」',en:'Remembering “we’ve been through so much together”'},
+    H:{zh:'一次誠實的對話，把感受好好說清楚',en:'One honest conversation where we say how we feel'},
+    A:{zh:'一起去做一件事，例如去吃你們常去的那家店',en:'Doing something together, like going to our usual place'},
+    E:{zh:'一個只有你們懂的梗，笑出來就沒事了',en:'An inside joke — once we laugh, it’s fine'}}}
 ];
 
 // 雙人組合（key 依 M H A E 排序）
 var PAIRS = {
-  MM:{zh:'回憶收藏俱樂部',en:'The Memory Keepers',story:'你們是彼此的時光機。一張舊照片就能聊一整晚，連對方忘記的細節，另一個人都還記得。這段友情，被收藏得很好。',tip:'今年也一起製造一個新的回憶吧，不只回顧，也往前寫。',card:'今年，我們最想記住的是哪一天？'},
-  HH:{zh:'溫柔陪伴小隊',en:'The Gentle Circle',story:'你們之間有一種不用解釋的安全感。再難說出口的話，在對方面前都可以慢慢說。',tip:'你們都很會照顧人，記得偶爾也一起去玩，讓友情輕鬆一點。',card:'今年有哪一刻，你覺得被對方好好接住了？'},
-  AA:{zh:'探索行動小隊',en:'The Adventure Club',story:'你們說走就走。別人還在討論，你們已經出發了。這段友情，是一長串一起完成的事。',tip:'下次見面，試試不排行程，只是坐下來好好聊聊。',card:'明年，我們最想一起完成的一件事是什麼？'},
-  EE:{zh:'快樂混亂小隊',en:'The Chaos Crew',story:'你們的聊天紀錄可能有一半是迷因。沒有壓力、沒有規則，卻總能在對方需要的時候出現。',tip:'輕鬆是你們的超能力，偶爾也說一次認真的謝謝。',card:'今年，對方讓你笑最大聲的是哪一次？'},
-  MH:{zh:'日常細節俱樂部',en:'The Little Things Club',story:'一個記得、一個懂得。你們會注意到對方生活裡的小事，也願意聽那些小事背後的心情。',tip:'把你們記得的小事說出來，對方會很驚喜。',card:'對方今年做過的哪一件小事，你一直記得？'},
-  MA:{zh:'紀念日特攻隊',en:'The Celebration Squad',story:'一個記得日子，一個負責實現。生日、紀念日、每個重要時刻，交給你們就不會錯過。',tip:'除了大日子，平凡的星期三也值得一起過。',card:'如果要為我們的友情訂一個紀念日，會是哪一天？'},
-  ME:{zh:'老地方俱樂部',en:'The Old Haunts Club',story:'不管隔多久，你們總能回到熟悉的老地方。一個收著回憶，一個讓每次重逢都毫無壓力。',tip:'把「老地方」排進明年的行事曆吧。',card:'我們的「老地方」是哪裡？下次什麼時候去？'},
-  HA:{zh:'安心補給小隊',en:'The Comfort Crew',story:'一個先接住心情，一個馬上動起來。有你們在，再糟的一天都有人陪，也有人幫。',tip:'輪流當照顧人的那個，也輪流被照顧。',card:'今年，對方幫過你最大的忙是什麼？'},
-  HE:{zh:'深夜電台',en:'The Late-Night Radio',story:'一個願意聽，一個讓氣氛輕鬆。你們可以從迷因聊到人生，再從人生聊回迷因。',tip:'別總等到深夜才聊，白天也約一次見面吧。',card:'最近有哪件事，你只想先跟對方說？'},
-  AE:{zh:'說走就走小隊',en:'The Spontaneous Duo',story:'一個負責出發，一個負責好玩。你們的友情充滿臨時起意的冒險，和事後笑不停的回憶。',tip:'冒險之餘，也問問對方最近好不好。',card:'如果明天放假，我們會去哪裡？'}
+  MM:{name:{zh:'回憶收藏俱樂部',en:'The Memory Keepers'},story:{zh:'你們是彼此的時光機。一張舊照片就能聊一整晚，連對方忘記的細節，另一個人都還記得。這段友情，被收藏得很好。',en:'You are each other’s time machine. One old photo can fill a whole evening, and whatever one of you forgets, the other still remembers. This friendship is beautifully kept.'},tip:{zh:'今年也一起製造一個新的回憶吧，不只回顧，也往前寫。',en:'Make a new memory together this year — don’t just look back, write forward.'},card:{zh:'今年，我們最想記住的是哪一天？',en:'Which day this year do we most want to remember?'}},
+  HH:{name:{zh:'溫柔陪伴小隊',en:'The Gentle Circle'},story:{zh:'你們之間有一種不用解釋的安全感。再難說出口的話，在對方面前都可以慢慢說。',en:'There’s an unspoken safety between you. Even the hardest things can be said slowly here.'},tip:{zh:'你們都很會照顧人，記得偶爾也一起去玩，讓友情輕鬆一點。',en:'You both look after others so well — remember to play together too, and keep it light.'},card:{zh:'今年有哪一刻，你覺得被對方好好接住了？',en:'When this year did you feel truly caught by the other?'}},
+  AA:{name:{zh:'探索行動小隊',en:'The Adventure Club'},story:{zh:'你們說走就走。別人還在討論，你們已經出發了。這段友情，是一長串一起完成的事。',en:'You just go. While others are still discussing, you’ve already left. This friendship is a long list of things done together.'},tip:{zh:'下次見面，試試不排行程，只是坐下來好好聊聊。',en:'Next time, skip the plan and just sit and talk.'},card:{zh:'明年，我們最想一起完成的一件事是什麼？',en:'What’s one thing we want to do together next year?'}},
+  EE:{name:{zh:'快樂混亂小隊',en:'The Chaos Crew'},story:{zh:'你們的聊天紀錄可能有一半是迷因。沒有壓力、沒有規則，卻總能在對方需要的時候出現。',en:'Half your chat history might be memes. No pressure, no rules — and yet you always show up when it counts.'},tip:{zh:'輕鬆是你們的超能力，偶爾也說一次認真的謝謝。',en:'Easy is your superpower — now and then, say a serious thank you.'},card:{zh:'今年，對方讓你笑最大聲的是哪一次？',en:'When did the other make you laugh hardest this year?'}},
+  MH:{name:{zh:'日常細節俱樂部',en:'The Little Things Club'},story:{zh:'一個記得、一個懂得。你們會注意到對方生活裡的小事，也願意聽那些小事背後的心情。',en:'One remembers, one understands. You notice the little things in each other’s lives — and want to hear the feelings behind them.'},tip:{zh:'把你們記得的小事說出來，對方會很驚喜。',en:'Say out loud the little things you remember — it’ll be a lovely surprise.'},card:{zh:'對方今年做過的哪一件小事，你一直記得？',en:'What small thing did the other do this year that you still remember?'}},
+  MA:{name:{zh:'紀念日特攻隊',en:'The Celebration Squad'},story:{zh:'一個記得日子，一個負責實現。生日、紀念日、每個重要時刻，交給你們就不會錯過。',en:'One remembers the dates, one makes them happen. Birthdays, anniversaries, every big moment — with you two, nothing gets missed.'},tip:{zh:'除了大日子，平凡的星期三也值得一起過。',en:'Beyond the big days, an ordinary Wednesday is worth celebrating too.'},card:{zh:'如果要為我們的友情訂一個紀念日，會是哪一天？',en:'If our friendship had an anniversary, which day would it be?'}},
+  ME:{name:{zh:'老地方俱樂部',en:'The Old Haunts Club'},story:{zh:'不管隔多久，你們總能回到熟悉的老地方。一個收著回憶，一個讓每次重逢都毫無壓力。',en:'However long it’s been, you always find your way back to your old spot. One keeps the memories, one makes every reunion effortless.'},tip:{zh:'把「老地方」排進明年的行事曆吧。',en:'Put your “old spot” in next year’s calendar.'},card:{zh:'我們的「老地方」是哪裡？下次什麼時候去？',en:'Where’s our “old spot”? When are we going next?'}},
+  HA:{name:{zh:'安心補給小隊',en:'The Comfort Crew'},story:{zh:'一個先接住心情，一個馬上動起來。有你們在，再糟的一天都有人陪，也有人幫。',en:'One catches the feeling, one gets moving. With you two around, even the worst day has company and help.'},tip:{zh:'輪流當照顧人的那個，也輪流被照顧。',en:'Take turns being the one who cares — and the one cared for.'},card:{zh:'今年，對方幫過你最大的忙是什麼？',en:'What’s the biggest favour the other did for you this year?'}},
+  HE:{name:{zh:'深夜電台',en:'The Late-Night Radio'},story:{zh:'一個願意聽，一個讓氣氛輕鬆。你們可以從迷因聊到人生，再從人生聊回迷因。',en:'One loves to listen, one keeps it light. You can go from memes to life and back to memes.'},tip:{zh:'別總等到深夜才聊，白天也約一次見面吧。',en:'Don’t save every talk for midnight — meet up in daylight too.'},card:{zh:'最近有哪件事，你只想先跟對方說？',en:'What’s something lately you’d want to tell the other first?'}},
+  AE:{name:{zh:'說走就走小隊',en:'The Spontaneous Duo'},story:{zh:'一個負責出發，一個負責好玩。你們的友情充滿臨時起意的冒險，和事後笑不停的回憶。',en:'One makes the plans, one makes them fun. Your friendship is full of last-minute adventures and stories you laugh about for ages.'},tip:{zh:'冒險之餘，也問問對方最近好不好。',en:'Between adventures, ask how the other is really doing.'},card:{zh:'如果明天放假，我們會去哪裡？',en:'If we had tomorrow off, where would we go?'}}
 };
 
 var GRAND_LINES = [
-  [1,'第一塊拼圖到了。你的這一年，開始有形狀了。'],
-  [2,'只差一塊，你的拼圖就完整了。'],
-  [3,'心理學研究發現，一個人最親密的圈子大約只有 5 個人。今年，這 3 塊拼圖都在離你最近的地方。謝謝你們，成為我這一年的拼圖。']
+  [1,{zh:'第一塊拼圖到了。你的這一年，開始有形狀了。',en:'The first piece has arrived. Your year is starting to take shape.'}],
+  [2,{zh:'只差一塊，你的拼圖就完整了。',en:'Just one more piece and your puzzle is complete.'}],
+  [3,{zh:'心理學研究發現，一個人最親密的圈子大約只有 5 個人。今年，這 3 塊拼圖都在離你最近的地方。謝謝你們，成為我這一年的拼圖。',en:'Research suggests our closest circle holds only about five people. This year, these three pieces are right beside you. Thank you for being part of my year.'}]
 ];
-// 共用說明
+
 function howToHost(){
-  return '<div class="box"><h3>怎麼完成你的年度拼圖</h3><div class="dims">'+
-    '<div class="dim"><i class="dot" style="background:#F8BC52"></i><div><span>把邀請連結傳給你最親密的 3 位朋友。</span></div></div>'+
-    '<div class="dim"><i class="dot" style="background:#DD8F88"></i><div><span>朋友做完 8 題，拼圖會自動跳出「傳回給你」。</span></div></div>'+
-    '<div class="dim"><i class="dot" style="background:#3B78A0"></i><div><span>點開朋友傳回來的連結，他的那塊就會拼進你的年度拼圖。</span></div></div>'+
-    '<div class="dim"><i class="dot" style="background:#A7BF7C"></i><div><span>3 塊都到齊，你們 4 個人的拼圖就完成了。點朋友的那塊，可以看你們的配對。</span></div></div>'+
-    '</div><p class="note" style="margin-top:8px">朋友沒有傳回的話，你這邊看不到他那一塊，可以提醒他一下。</p></div>';
-}
-function howToJoin(n){
-  return '<div class="box"><h3>怎麼玩（約 2 分鐘）</h3><div class="dims">'+
-    '<div class="dim"><i class="dot" style="background:#F8BC52"></i><div><span>做完 8 題，看見你在友情裡的樣子。</span></div></div>'+
-    '<div class="dim"><i class="dot" style="background:#DD8F88"></i><div><span>按「完成我們的友誼拼圖」，看你和 '+esc(n)+' 的專屬拼圖。</span></div></div>'+
-    '<div class="dim"><i class="dot" style="background:#3B78A0"></i><div><span>拼圖會自動跳出分享視窗，傳回給 '+esc(n)+'，他的年度拼圖就會多一塊你 💛</span></div></div>'+
-    '</div></div>';
+  var rows=[
+    ['#F8BC52',t('把邀請連結傳給你最親密的 3 位朋友。','Send your invite link to your 3 closest friends.')],
+    ['#DD8F88',t('朋友做完 8 題，拼圖會自動跳出「傳回給你」。','When they finish the 8 questions, their puzzle pops up a “send back to you” option.')],
+    ['#3B78A0',t('點開朋友傳回來的連結，他的那塊就會拼進你的年度拼圖。','Open the link they send back, and their piece joins your puzzle of the year.')],
+    ['#A7BF7C',t('3 塊都到齊，你們 4 個人的拼圖就完成了。點朋友的那塊，可以看你們的配對。','When all 3 arrive, your 4-piece puzzle is complete. Tap a friend’s piece to see your match.')]
+  ];
+  return '<div class="box"><h3>'+t('怎麼完成你的年度拼圖','How to complete your puzzle of the year')+'</h3><div class="dims">'+
+    rows.map(function(r){return '<div class="dim"><i class="dot" style="background:'+r[0]+'"></i><div><span>'+r[1]+'</span></div></div>';}).join('')+'</div></div>';
 }
 
 /* =========================================================
@@ -306,9 +329,9 @@ function save(s){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(s)); }catc
 var S = load(); S.pairs = S.pairs || [];
 
 function track(name, params){ try{ if(typeof gtag==='function') gtag('event', name, params||{}); }catch(e){} }
-function esc(t){ return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 function rid(){ var c='abcdefghjkmnpqrstuvwxyz23456789',s=''; var a=new Uint8Array(8); try{crypto.getRandomValues(a);}catch(e){for(var i=0;i<8;i++)a[i]=Math.random()*256;} for(var j=0;j<8;j++)s+=c[a[j]%c.length]; return s; }
-function hashNum(str){ var h=0; for(var i=0;i<str.length;i++){ h=(h*31+str.charCodeAt(i))|0; } return Math.abs(h); }
+function hashNum(str){ str=str||''; var h=0; for(var i=0;i<str.length;i++){ h=(h*31+str.charCodeAt(i))|0; } return Math.abs(h); }
 
 // base64url（支援中文）
 function enc(obj){ var b=btoa(unescape(encodeURIComponent(JSON.stringify(obj)))); return b.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
@@ -318,29 +341,23 @@ function validPerson(p){ return p && typeof p.i==='string' && typeof p.n==='stri
 function cleanName(n){ n=(n||'').replace(/[\u0000-\u001f<>]/g,'').trim(); return Array.from(n).slice(0,8).join(''); }
 
 function baseUrl(){ return location.href.split('#')[0]; }
-function inviteUrl(me){ return baseUrl()+'#i='+enc({v:1,i:me.i,n:me.n,p:me.p,s:me.s,d:me.d,c:myScene()}); }
+function slim(p){ return {i:p.i,n:p.n,p:p.p,s:p.s||null,d:p.d}; }
+function inviteUrl(me){ var o=slim(me); o.v=1; o.c=myScene(); return baseUrl()+'#i='+enc(o); }
 function pairUrl(a,b,c){ return baseUrl()+'#p='+enc({v:1,a:slim(a),b:slim(b),c:c}); }
+function pairKey(x,y){ var a=[x,y].sort(function(m,n){return ORDER.indexOf(m)-ORDER.indexOf(n);}); return a.join(''); }
 function sceneOf(hostId,c){ if(typeof c==='number' && c>=0 && c<SCENES.length) return c; return hashNum(hostId||'hs')%SCENES.length; }
-function myScene(){ if(!S.me) return 0; return (typeof S.scene==='number' && S.scene<SCENES.length)? S.scene : sceneOf(S.me.i); }
+function myScene(){ return S.me? sceneOf(S.me.i) : 0; }
 function poseOf(person,used){
-  var p=hashNum((person&&person.i)||'')%POSES;
+  var p=hashNum(person&&person.i)%POSES;
   if(used){ for(var k=0;k<POSES;k++){ var cand=(p+k)%POSES; if(!used[person.p+cand]){ p=cand; break; } } used[person.p+p]=1; }
   return p;
 }
-/* 插畫預載：載到的才使用，沒有就用色塊 */
-var AV={}, artFn=null;
-function preloadAssets(){
-  var list=SCENES.map(function(_,i){return sceneSrc(i);});
-  ORDER.forEach(function(r){ for(var k=0;k<POSES;k++) list.push(charSrc(r,k)); });
-  return Promise.all(list.map(function(src){ return loadImg(src).then(function(im){ AV[src]=!!im; }); })).then(refreshArt);
-}
-function refreshArt(){ var el=document.querySelector('.page:not(.out) .art'); if(el && artFn) el.innerHTML=artFn(); }
-function slim(p){ return {i:p.i,n:p.n,p:p.p,s:p.s||null,d:p.d}; }
-function pairKey(x,y){ var a=[x,y].sort(function(m,n){return ORDER.indexOf(m)-ORDER.indexOf(n);}); return a.join(''); }
+function charSrc(role,pose){ return ASSET_BASE+CHAR_FILE[role]+'-'+(pose+1)+'.png'; }
+function sceneSrc(i){ return ASSET_BASE+SCENES[i]; }
 
-function toast(msg){ var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(function(){t.classList.remove('show');},2200); }
+function toast(msg){ var el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(function(){el.classList.remove('show');},2200); }
 function closeModal(id){ document.getElementById(id).classList.remove('show'); }
-function copyFromBox(){ var a=document.getElementById('copyArea'); a.select(); a.setSelectionRange(0,99999); try{document.execCommand('copy'); toast('連結已複製');}catch(e){} }
+function copyFromBox(){ var a=document.getElementById('copyArea'); a.select(); a.setSelectionRange(0,99999); try{document.execCommand('copy'); toast(t('連結已複製','Link copied'));}catch(e){} }
 
 function shareLink(url, text, ev){
   track(ev||'share');
@@ -353,19 +370,33 @@ function shareLink(url, text, ev){
 function fallbackCopy(url,text){
   var full=text+'\n'+url;
   if(navigator.clipboard && window.isSecureContext){
-    navigator.clipboard.writeText(full).then(function(){ toast('連結已複製，貼給朋友吧'); }, function(){ showCopy(full); });
+    navigator.clipboard.writeText(full).then(function(){ toast(t('連結已複製，貼給朋友吧','Link copied — paste it to your friend')); }, function(){ showCopy(full); });
   } else showCopy(full);
 }
 function showCopy(full){ document.getElementById('copyArea').value=full; document.getElementById('linkModal').classList.add('show'); }
+
+/* 插畫預載：載到的才使用，沒有就用色塊 */
+var AV={}, artFn=null, imgCache={};
+function loadImg(src){
+  if(imgCache[src]) return imgCache[src];
+  imgCache[src]=new Promise(function(res){ var im=new Image(); im.crossOrigin='anonymous'; im.onload=function(){res(im);}; im.onerror=function(){res(null);}; im.src=src; });
+  return imgCache[src];
+}
+function preloadAssets(){
+  var list=SCENES.map(function(_,i){return sceneSrc(i);});
+  ORDER.forEach(function(r){ for(var k=0;k<POSES;k++) list.push(charSrc(r,k)); });
+  return Promise.all(list.map(function(src){ return loadImg(src).then(function(im){ AV[src]=!!im; }); })).then(refreshArt);
+}
+function refreshArt(){ var el=document.querySelector('.page:not(.out) .art'); if(el && artFn) el.innerHTML=artFn(); }
 
 /* =========================================================
    拼圖形狀（SVG 與 Canvas 共用）
    edges: [上,右,下,左]，0 平邊、1 凸出、-1 凹入
    ========================================================= */
-function edgePath(ax,ay,bx,by,t){
-  if(!t) return ' L'+bx.toFixed(1)+' '+by.toFixed(1);
-  var dx=bx-ax, dy=by-ay, nx=dy, ny=-dx; // 順時針繞行時的外側法向量
-  function P(u,v){ return (ax+dx*u+nx*v*t).toFixed(1)+' '+(ay+dy*u+ny*v*t).toFixed(1); }
+function edgePath(ax,ay,bx,by,tt){
+  if(!tt) return ' L'+bx.toFixed(1)+' '+by.toFixed(1);
+  var dx=bx-ax, dy=by-ay, nx=dy, ny=-dx;
+  function P(u,v){ return (ax+dx*u+nx*v*tt).toFixed(1)+' '+(ay+dy*u+ny*v*tt).toFixed(1); }
   return ' L'+P(.37,0)+' C'+P(.40,.10)+' '+P(.29,.25)+' '+P(.5,.25)+' C'+P(.71,.25)+' '+P(.60,.10)+' '+P(.63,0)+' L'+P(1,0);
 }
 function piecePath(x,y,s,e){
@@ -378,29 +409,27 @@ function labelSVG(x,y,s,label){
   var fs=Math.round(s*.11), lw=Math.max(fs*2.2, Array.from(label).length*fs*.95+fs), ly=y+s*.78;
   return '<rect x="'+(x+s/2-lw/2)+'" y="'+ly+'" width="'+lw+'" height="'+(fs*1.5)+'" rx="'+(fs*.75)+'" fill="#FBF7F0" opacity=".94"/><text x="'+(x+s/2)+'" y="'+(ly+fs*1.08)+'" text-anchor="middle" font-size="'+fs+'" font-weight="700" fill="#494221" font-family="Noto Serif TC, serif">'+esc(label)+'</text>';
 }
-// 一塊拼圖：cell = {p:角色, pose:姿勢} 或 null（空位）；box = 背景場景的位置 {x,y,w,scene} 或 null
+function roleMark(role){ return LANG==='en'? ROLES[role].name.en.replace('The ','').charAt(0) : ROLES[role].name.zh.charAt(0); }
+// 一塊拼圖：cell = {p, pose} 或 null（空位）；box = 背景場景的位置 {x,y,w,scene} 或 null
 function cellSVG(x,y,s,e,cell,box,cls){
   var id='c'+(++svgUid), d=piecePath(x,y,s,e), r=cell?ROLES[cell.p]:null;
   var out='<clipPath id="'+id+'"><path d="'+d+'"/></clipPath>';
   var ssrc=box?sceneSrc(box.scene):null, hasScene=!!(ssrc&&AV[ssrc]);
   if(hasScene){
     out+='<image href="'+ssrc+'" x="'+box.x+'" y="'+box.y+'" width="'+box.w+'" height="'+box.w+'" preserveAspectRatio="xMidYMid slice" clip-path="url(#'+id+')"/>';
-    if(!cell) out+='<path d="'+d+'" fill="rgba(40,34,18,.58)"/>'; // 還沒到的朋友：燈還沒開
+    if(!cell) out+='<path d="'+d+'" fill="rgba(40,34,18,.58)"/>';
   } else {
     out+='<path d="'+d+'" fill="'+(r?r.color:'#EFE6D8')+'"/>';
   }
   if(cell){
     var csrc=charSrc(cell.p,cell.pose||0);
     if(AV[csrc]) out+='<image href="'+csrc+'" x="'+(x+s*.15)+'" y="'+(y+s*.08)+'" width="'+(s*.7)+'" height="'+(s*.7)+'" preserveAspectRatio="xMidYMid meet" clip-path="url(#'+id+')"/>';
-    else out+='<circle cx="'+(x+s/2)+'" cy="'+(y+s*.42)+'" r="'+(s*.2)+'" fill="'+(hasScene?r.color:'#FBF7F0')+'" stroke="rgba(73,66,33,.3)" stroke-width="2"/><text x="'+(x+s/2)+'" y="'+(y+s*.49)+'" text-anchor="middle" font-size="'+Math.round(s*.18)+'" font-weight="700" fill="'+(hasScene?'#fff':r.color)+'" font-family="Noto Serif TC, serif">'+r.zh.charAt(0)+'</text>';
+    else out+='<circle cx="'+(x+s/2)+'" cy="'+(y+s*.42)+'" r="'+(s*.2)+'" fill="'+(hasScene?r.color:'#FBF7F0')+'" stroke="rgba(73,66,33,.3)" stroke-width="2"/><text x="'+(x+s/2)+'" y="'+(y+s*.49)+'" text-anchor="middle" font-size="'+Math.round(s*.18)+'" font-weight="700" fill="'+(hasScene?'#fff':r.color)+'" font-family="Noto Serif TC, serif">'+roleMark(cell.p)+'</text>';
   } else {
     out+='<text x="'+(x+s/2)+'" y="'+(y+s*.56)+'" text-anchor="middle" font-size="'+Math.round(s*.26)+'" fill="'+(hasScene?'rgba(255,255,255,.65)':'rgba(73,66,33,.3)')+'" font-family="Playfair Display, serif" font-style="italic">?</text>';
   }
   out+='<path d="'+d+'" fill="none" stroke="'+(cell?'rgba(73,66,33,.6)':'rgba(73,66,33,.35)')+'" stroke-width="2"'+(cell?'':' stroke-dasharray="6 6"')+'/>';
   return '<g class="'+(cls||'')+'">'+out+'</g>';
-}
-function pieceSVG(x,y,s,e,role,label,cls,pose){
-  return cellSVG(x,y,s,e,role?{p:role,pose:pose||0}:null,null,cls)+labelSVG(x,y,s,label);
 }
 // 雙人拼圖：用場景上半部的兩格
 function pairSVG(a,b,w,scene){
@@ -411,14 +440,12 @@ function pairSVG(a,b,w,scene){
     cellSVG(x1,y,s,[0,1,0,0],ca,box,'slide-l')+cellSVG(x2,y,s,[0,0,0,-1],cb,box,'slide-r')+
     '<g class="pop">'+labelSVG(x1,y,s,a&&a.n)+labelSVG(x2,y,s,b&&b.n)+'</g></svg>';
 }
-// 單塊（個人結果）
 function singleSVG(p,w){
   var s=w*.62, x=(w-s)/2, y=s*.12;
   return '<svg width="'+w+'" height="'+(s*1.3)+'" viewBox="0 0 '+w+' '+(s*1.3)+'" class="pop">'+cellSVG(x,y,s,[0,1,0,-1],{p:p.p,pose:poseOf(p)},null,'')+'</svg>';
 }
-// 年度拼圖 3×3，中間是自己
-var GN=2; // 2×2：你在左上，朋友依序填右上、左下、右下
-var ME_POS=[0,0], GRID_ORDER=[[0,1],[1,0],[1,1]];
+// 年度拼圖 2×2：你在左上，朋友依序填右上、左下、右下
+var GN=2, ME_POS=[0,0], GRID_ORDER=[[0,1],[1,0],[1,1]];
 function gridEdges(seed){
   var h=[],v=[],r,c,k=hashNum(seed||'hs');
   for(r=0;r<GN;r++){h[r]=[];for(c=0;c<GN-1;c++){k=(k*1103515245+12345)&0x7fffffff;h[r][c]=(k>>8)%2?1:-1;}}
@@ -438,7 +465,7 @@ function grandSVG(me,friends,w){
     var cell=cells[r][c], x=pad+c*s, y=pad+r*s;
     out+=cellSVG(x,y,s,E(r,c),cell,box,cell?'pop':'');
     if(cell) labs+=labelSVG(x,y,s,cell.n);
-    if(cell && cell.idx>=0) hits+='<rect x="'+x+'" y="'+y+'" width="'+s+'" height="'+s+'" fill="transparent" style="cursor:pointer" onclick="openFriendPair('+cell.idx+')"><title>看我們的配對</title></rect>';
+    if(cell && cell.idx>=0) hits+='<rect x="'+x+'" y="'+y+'" width="'+s+'" height="'+s+'" fill="transparent" style="cursor:pointer" onclick="openFriendPair('+cell.idx+')"></rect>';
   }
   out+='<g class="pop">'+labs+'</g>'+hits;
   return '<svg width="'+w+'" height="'+w+'" viewBox="0 0 '+w+' '+w+'">'+out+'</svg>';
@@ -453,8 +480,7 @@ function score(ans){
   function rank(exclude){
     return ORDER.filter(function(r){return r!==exclude && cnt[r]>0;}).sort(function(x,y){ return (cnt[y]-cnt[x]) || ((last[y]!=null?last[y]:-1)-(last[x]!=null?last[x]:-1)); })[0] || null;
   }
-  var p=rank(null), s=rank(p);
-  var d='';
+  var p=rank(null), s=rank(p), d='';
   for(var k=0;k<4;k++){ var a1=ans[k*2], a2=ans[k*2+1]; d += (a1===a2)? a1 : (a1===p||a2===p)? p : a2; }
   return {p:p,s:s,d:d,cnt:cnt};
 }
@@ -462,9 +488,9 @@ function score(ans){
 /* =========================================================
    頁面切換（翻書）
    ========================================================= */
-var pageNo=0, current=null;
-function show(html, opts){
-  opts=opts||{};
+var pageNo=0, current=null, curView=null;
+function view(fn,args){ curView=function(){ pageNo--; fn.apply(null,args); }; }
+function show(html){
   pageNo++;
   var book=document.getElementById('book');
   var pg=document.createElement('section');
@@ -476,12 +502,15 @@ function show(html, opts){
     pg.classList.remove('in-start');
     if(prev){ prev.classList.add('out'); setTimeout(function(){ if(prev.parentNode) prev.parentNode.removeChild(prev); },650); }
   });});
-  if(opts.after) setTimeout(opts.after,30);
   window.scrollTo(0,0);
 }
 function header(){ return '<img class="logo" src="'+LOGO+'" alt="Human Space" onerror="this.style.display=\'none\'"><p class="kicker">THE LITTLE PIECES OF US</p>'; }
-function footerLinks(){ return '<div class="row-links"><a href="'+LINKS.ig+'" target="_blank" rel="noopener">追蹤 Human Space</a><a href="'+LINKS.library+'" target="_blank" rel="noopener">更多測驗</a><a href="'+LINKS.support+'" target="_blank" rel="noopener">支持我們</a></div>'; }
-function disclaimer(){ return '<p class="note center" style="margin-top:12px">這是一個心理學啟發的趣味活動，不是心理測驗或診斷工具。<br>結果只存在你的連結和裝置裡，我們不收集你的資料。</p>'; }
+function footerLinks(){ return '<div class="row-links"><a href="'+LINKS.ig+'" target="_blank" rel="noopener">'+t('追蹤 Human Space','Follow Human Space')+'</a><a href="'+LINKS.library+'" target="_blank" rel="noopener">'+t('更多測驗','More quizzes')+'</a><a href="'+LINKS.support+'" target="_blank" rel="noopener">'+t('支持我們','Support us')+'</a></div>'; }
+function disclaimer(){ return '<p class="note center" style="margin-top:12px">'+t('這是一個心理學啟發的趣味活動，不是心理測驗或診斷工具。','A light activity inspired by psychology — not a psychological test or diagnosis.')+'</p>'; }
+function refs(){
+  return '<details style="margin-top:8px"><summary class="note" style="cursor:pointer">'+t('參考資料','References')+'</summary><p class="note" style="margin-top:6px">Alea, N., & Bluck, S. (2003). Why are you telling me that? A conceptual model of the social function of autobiographical memory. <i>Memory, 11</i>(2).<br>Gable, S. L., Reis, H. T., Impett, E. A., & Asher, E. R. (2004). What do you do when things go right? <i>Journal of Personality and Social Psychology, 87</i>(2).<br>Hall, J. A. (2019). How many hours does it take to make a friend? <i>Journal of Social and Personal Relationships, 36</i>(4).<br>House, J. S. (1981). <i>Work stress and social support.</i> Addison-Wesley.<br>Zhou, W.-X., Sornette, D., Hill, R. A., & Dunbar, R. I. M. (2005). Discrete hierarchical organization of social group sizes. <i>Proceedings of the Royal Society B, 272</i>(1561).</p></details>';
+}
+function countTxt(){ return Math.min(S.pairs.length,MAX_PIECES)+'/'+MAX_PIECES; }
 
 /* =========================================================
    流程
@@ -507,54 +536,59 @@ function route(){
 }
 
 function pageReset(){
-  show(header()+'<h2 class="title-zh" style="margin-top:30px">清除這台裝置的紀錄？</h2><p class="center">會刪除你的測驗結果和年度拼圖，朋友那邊的紀錄不受影響。</p><div class="spacer"></div><button class="btn" onclick="doReset()">確認清除</button><button class="btn ghost" onclick="history.replaceState(null,\'\',baseUrl());pageCover()">取消</button>');
+  view(pageReset,arguments);
+  show(header()+'<h2 class="title" style="margin-top:30px">'+t('清除這台裝置的紀錄？','Clear this device’s records?')+'</h2><p class="center">'+t('會刪除你的測驗結果和年度拼圖，朋友那邊的紀錄不受影響。','This deletes your result and puzzle of the year on this device. Your friends’ records are not affected.')+'</p><div class="spacer"></div><button class="btn" onclick="doReset()">'+t('確認清除','Clear')+'</button><button class="btn ghost" onclick="history.replaceState(null,\'\',baseUrl());pageCover()">'+t('取消','Cancel')+'</button>');
 }
 function doReset(){
   try{ localStorage.removeItem(STORE_KEY); }catch(e){}
   S={pairs:[]}; flow.inviter=null;
   history.replaceState(null,'',baseUrl());
-  toast('已清除'); pageCover();
+  toast(t('已清除','Cleared')); pageCover();
 }
 function pageBroken(){
-  show(header()+'<h2 class="title-zh" style="margin-top:30px">這個連結好像不完整</h2><p class="center">可能是複製時少了一段。請朋友再傳一次，或者你也可以先開始自己的拼圖。</p><div class="spacer"></div><button class="btn" onclick="startFresh()">開始我的友情測驗</button>');
+  view(pageBroken,arguments);
+  show(header()+'<h2 class="title" style="margin-top:30px">'+t('這個連結好像不完整','This link seems incomplete')+'</h2><p class="center">'+t('可能是複製時少了一段。請朋友再傳一次，或者你也可以先開始自己的拼圖。','Part of it may have been lost when copying. Ask your friend to send it again, or start your own puzzle.')+'</p><div class="spacer"></div><button class="btn" onclick="startFresh()">'+t('開始我的友情測驗','Start my friendship quiz')+'</button>');
 }
 
+/* 首頁（自己打開） */
 function pageCover(){
+  view(pageCover,arguments);
   var has=!!S.me;
   var html=header()+
-    '<h1 class="title-en">The Little Pieces of Us</h1>'+
-    '<h2 class="title-zh">謝謝你，成為我這一年的一塊拼圖。</h2>'+
-    '<p class="sub">A little thank-you to the people who made this year ours.</p>'+
+    '<h1 class="title lg" style="margin-top:22px">'+t('謝謝你，成為我這一年的一塊拼圖。','Thank you for being a piece of my year.')+'</h1>'+
     '<div class="piece-wrap art">'+(artFn=function(){return pairSVG({i:'a',p:'M',n:''},{i:'b',p:'H',n:''},250,0);})()+'</div>'+
-    '<p class="center">Human Space 的兩位創辦人，是認識了 20 年的朋友。<br>年末了，想邀請你回頭看看身邊重要的人：<br>先認識你在友情裡的樣子，再和朋友一起拼出你們的拼圖。</p>'+
-    '<p class="note center">8 題｜約 2 分鐘｜不用註冊｜和最親密的 3 位朋友一起拼</p><div class="spacer"></div>';
+    '<p class="lead">'+t('年末了，Human Space 邀請你轉頭看看身邊重要的人','As the year ends, Human Space invites you to turn to the people who matter')+'</p>'+
+    '<p class="center">'+t('先認識自己在友情裡的樣子<br>再和朋友一起拼出你們的拼圖','First, discover who you are in friendship<br>Then build your puzzle together')+'</p>'+
+    '<p class="note center">'+t('8 題｜約 2 分鐘｜不用註冊｜和最親密的 3 位朋友一起拼','8 questions · about 2 minutes · no sign-up · with your 3 closest friends')+'</p><div class="spacer"></div>';
   if(has){
-    html+='<button class="btn" onclick="pageMyResult()">看我的友情角色</button>'+
-          '<button class="btn ghost" onclick="pageGrand()">我的年度拼圖（'+Math.min(S.pairs.length,MAX_PIECES)+'/'+MAX_PIECES+'）</button>'+
-          '<button class="link" onclick="startFresh()">重新測驗</button>'+
-          '<button class="link" style="font-size:12px" onclick="pageReset()">清除這台裝置的紀錄</button>';
+    html+='<button class="btn" onclick="pageMyResult()">'+t('我的友情角色','My friendship role')+'</button>'+
+          '<button class="btn ghost" onclick="pageGrand()">'+t('我的年度拼圖','My puzzle of the year')+'（'+countTxt()+'）</button>'+
+          '<button class="link" onclick="startFresh()">'+t('重新測驗','Retake the quiz')+'</button>'+
+          '<button class="link" style="font-size:12px" onclick="pageReset()">'+t('清除這台裝置的紀錄','Clear this device’s records')+'</button>';
   } else {
-    html+='<button class="btn" onclick="startFresh()">翻開，開始測驗</button>';
+    html+='<button class="btn" onclick="startFresh()">'+t('翻開，開始測驗','Open the book and begin')+'</button>';
   }
   show(html);
 }
 
 function pageOwnInvite(){
-  show(header()+'<h2 class="title-zh" style="margin-top:24px">這是你自己的邀請連結 🧩</h2><div class="piece-wrap art">'+(artFn=function(){return singleSVG(S.me,200);})()+'</div>'+howToHost()+'<div class="spacer"></div><button class="btn" onclick="doInvite()">傳給朋友</button><button class="btn ghost" onclick="pageGrand()">我的年度拼圖</button>');
+  view(pageOwnInvite,arguments);
+  show(header()+'<h2 class="title" style="margin-top:24px">'+t('這是你自己的邀請連結 🧩','This is your own invite link 🧩')+'</h2><div class="piece-wrap art">'+(artFn=function(){return singleSVG(S.me,200);})()+'</div>'+howToHost()+'<div class="spacer"></div><button class="btn" onclick="doInvite()">'+t('傳給朋友','Send to friends')+'</button><button class="btn ghost" onclick="pageGrand()">'+t('我的年度拼圖','My puzzle of the year')+'</button>');
 }
 
+/* 首頁（收到朋友邀請）：一屏看完，不用滑 */
 function pageInviteWelcome(inv){
+  view(pageInviteWelcome,arguments);
   var r=ROLES[inv.p];
   var html=header()+
-    '<h2 class="title-zh" style="margin-top:22px">'+esc(inv.n)+' 給了你一塊拼圖</h2>'+
-    '<p class="sub">Someone saved a piece for you.</p>'+
-    '<div class="piece-wrap art">'+(artFn=function(){return pairSVG(inv,{p:null,n:''},260,sceneOf(inv.i,inv.c));})()+'</div>'+
-    '<p class="center">'+esc(inv.n)+' 是「'+r.zh+'」。<br>做完 8 題友情測驗，補上你的那一塊，<br>完成你們專屬的友誼拼圖。</p>'+
-    howToJoin(inv.n)+'<p class="note center">不用註冊｜不急，晚點再做也可以</p><div class="spacer"></div>';
+    '<h2 class="title lg" style="margin-top:22px">'+t(esc(inv.n)+' 給了你一塊拼圖',esc(inv.n)+' saved a puzzle piece for you')+'</h2>'+
+    '<div class="piece-wrap art">'+(artFn=function(){return pairSVG(inv,{p:null,n:''},240,sceneOf(inv.i,inv.c));})()+'</div>'+
+    '<p class="lead">'+t(esc(inv.n)+' 是「'+r.name.zh+'」',esc(inv.n)+' is '+r.name.en)+'</p>'+
+    '<p class="center">'+t('8 題友誼測驗，完成專屬於你們的拼圖。','8 friendship questions to complete a puzzle made just for you two.')+'</p><div class="spacer"></div>';
   if(S.me){
-    html+='<button class="btn" onclick="usePrevious()">用我上次的結果，直接拼</button><button class="btn ghost" onclick="startFresh(true)">重新做一次測驗</button>';
+    html+='<button class="btn" onclick="usePrevious()">'+t('用我上次的結果，直接拼','Use my last result')+'</button><button class="btn ghost" onclick="startFresh(true)">'+t('重新做一次測驗','Retake the quiz')+'</button>';
   } else {
-    html+='<button class="btn" onclick="startFresh(true)">補上我的那一塊</button>';
+    html+='<button class="btn" onclick="startFresh(true)">'+t('現在開始完成拼圖','Start now and complete the puzzle')+'</button>';
   }
   show(html);
 }
@@ -562,31 +596,35 @@ function pageInviteWelcome(inv){
 function startFresh(keepInviter){
   if(!keepInviter) flow.inviter=null;
   flow.ans=[]; flow.qi=0;
-  var saved=(S.me&&S.me.n)||'';
+  pageName();
+}
+function pageName(){
+  view(pageName,arguments);
+  var saved=flow.name||(S.me&&S.me.n)||'';
   show(header()+
-    '<h2 class="title-zh" style="margin-top:30px">先告訴我們，怎麼稱呼你？</h2>'+
-    '<p class="sub">Your name on the puzzle piece.</p>'+
-    '<input class="field" id="nameIn" maxlength="12" placeholder="暱稱（最多 8 個字）" value="'+esc(saved)+'" autocomplete="off">'+
-    '<p class="hint">會出現在拼圖上，用暱稱就好，不需要真名。</p><div class="spacer"></div>'+
-    '<button class="btn" onclick="submitName()">開始</button>');
+    '<h2 class="title" style="margin-top:30px">'+t('先告訴我們，怎麼稱呼你？','First, what should we call you?')+'</h2>'+
+    '<input class="field" id="nameIn" maxlength="12" placeholder="'+t('暱稱（最多 8 個字）','Nickname (up to 8 characters)')+'" value="'+esc(saved)+'" autocomplete="off"><div class="spacer"></div>'+
+    '<button class="btn" onclick="submitName()">'+t('開始','Begin')+'</button>');
   setTimeout(function(){ var el=document.getElementById('nameIn'); if(el) el.addEventListener('keydown',function(e){ if(e.key==='Enter') submitName(); }); },50);
 }
 function submitName(){
   var n=cleanName(document.getElementById('nameIn').value);
-  if(!n){ toast('寫一個暱稱吧'); return; }
+  if(!n){ toast(t('寫一個暱稱吧','Add a nickname first')); return; }
   flow.name=n; track('quiz_start',{invited:!!flow.inviter});
   pageQuestion(0);
 }
 
+var CH_ZH=['一','二','三','四'];
 function pageQuestion(i){
+  view(pageQuestion,arguments);
   flow.qi=i;
   var q=QUESTIONS[i], dim=DIMS[q.dim];
-  // 依題號固定洗牌選項順序（避免同一角色永遠在同一位置）
   var keys=ORDER.slice(), seed=i*7+3;
-  for(var k=keys.length-1;k>0;k--){ seed=(seed*9301+49297)%233280; var j=seed%(k+1); var t=keys[k]; keys[k]=keys[j]; keys[j]=t; }
+  for(var k=keys.length-1;k>0;k--){ seed=(seed*9301+49297)%233280; var j=seed%(k+1); var tmp=keys[k]; keys[k]=keys[j]; keys[j]=tmp; }
   var prog='<div class="progress">'+QUESTIONS.map(function(_,n){return '<i class="'+(n<=i?'on':'')+'"></i>';}).join('')+'</div>';
-  var opts=keys.map(function(r){ var sel=flow.ans[i]===r?' sel':''; return '<button class="opt'+sel+'" onclick="answer('+i+',\''+r+'\',this)">'+esc(q.opts[r])+'</button>'; }).join('');
-  show(prog+'<p class="chapter">Chapter '+(q.dim+1)+' · '+dim.en+'｜'+dim.zh+'</p><h2 class="q">'+(i+1)+'. '+esc(q.q)+'</h2>'+opts+'<div class="spacer"></div>'+(i>0?'<button class="back" onclick="pageQuestion('+(i-1)+')">← 上一題</button>':''));
+  var opts=keys.map(function(r){ var sel=flow.ans[i]===r?' sel':''; return '<button class="opt'+sel+'" onclick="answer('+i+',\''+r+'\',this)">'+esc(L(q.opts[r]))+'</button>'; }).join('');
+  var chap=t('第'+CH_ZH[q.dim]+'章・'+dim.name.zh,'Chapter '+(q.dim+1)+' · '+dim.name.en);
+  show(prog+'<p class="chapter">'+chap+'</p><h2 class="q">'+(i+1)+'. '+esc(L(q.q))+'</h2>'+opts+'<div class="spacer"></div>'+(i>0?'<button class="back" onclick="pageQuestion('+(i-1)+')">← '+t('上一題','Back')+'</button>':''));
 }
 var answering=false;
 function answer(i,r,el){
@@ -602,79 +640,68 @@ function answer(i,r,el){
 
 function finishQuiz(){
   var sc=score(flow.ans);
-  var prevPairs=S.pairs||[];
   var keepId = S.me ? S.me.i : rid(); // 同一台裝置保留同一個 id，年度拼圖不會斷掉
   S.me={i:keepId,n:flow.name,p:sc.p,s:sc.s,d:sc.d,cnt:sc.cnt,t:Date.now()};
-  S.pairs=prevPairs;
+  S.pairs=S.pairs||[];
   save(S);
   track('quiz_complete',{role:sc.p,invited:!!flow.inviter});
-  pageMyResult(true);
+  pageMyResult();
 }
+function usePrevious(){ pageMyResult(); }
 
-function usePrevious(){ pageMyResult(true); }
-
-function pageMyResult(fromQuiz){
+function pageMyResult(){
+  view(pageMyResult,arguments);
   var me=S.me; if(!me) return pageCover();
   var r=ROLES[me.p], sr=me.s?ROLES[me.s]:null, cnt=me.cnt||{M:0,H:0,A:0,E:0};
   var total=ORDER.reduce(function(a,k){return a+(cnt[k]||0);},0)||1;
-  var thanks=r.thanks[hashNum(me.i)%r.thanks.length];
-  var dims=DIMS.map(function(d,k){ var c=me.d[k]; return '<div class="dim"><i class="dot" style="background:'+ROLES[c].color+'"></i><div><b>'+d.zh+' · '+d.en+'</b><span>'+d.lines[c]+'</span></div></div>'; }).join('');
-  var bars=ORDER.map(function(k){ var pct=Math.round((cnt[k]||0)/total*100); return '<div class="bar"><span>'+ROLES[k].zh+'</span><em><i style="width:'+pct+'%;background:'+ROLES[k].color+'"></i></em><span>'+pct+'%</span></div>'; }).join('');
+  var thanks=L(r.thanks[hashNum(me.i)%r.thanks.length]);
+  var dims=DIMS.map(function(d,k){ var c=me.d[k]; return '<div class="dim"><i class="dot" style="background:'+ROLES[c].color+'"></i><div><b>'+L(d.name)+'</b><span>'+L(d.lines[c])+'</span></div></div>'; }).join('');
+  var bars=ORDER.map(function(k){ var pct=Math.round((cnt[k]||0)/total*100); return '<div class="bar"><span>'+L(ROLES[k].name).replace('The ','')+'</span><em><i style="width:'+pct+'%;background:'+ROLES[k].color+'"></i></em><span>'+pct+'%</span></div>'; }).join('');
   var cta;
   if(flow.inviter){
-    cta='<button class="btn" onclick="completePair()">完成我們的友誼拼圖 🧩</button>';
+    cta='<button class="btn" onclick="completePair()">'+t('點擊完成友誼拼圖 🧩','Tap to complete our puzzle 🧩')+'</button>';
   } else {
-    cta='<button class="btn" onclick="doInvite()">邀請朋友，拼出我們的拼圖 🧩</button>'+
+    cta='<button class="btn" onclick="doInvite()">'+t('邀請朋友，拼出我們的拼圖 🧩','Invite friends to build our puzzle 🧩')+'</button>'+
         howToHost()+
-        '<button class="btn ghost" onclick="pageGrand()">我的年度拼圖（'+Math.min(S.pairs.length,MAX_PIECES)+'/'+MAX_PIECES+'）</button>'+
-        '<button class="btn soft" onclick="saveImage(\'me\')">存成圖片</button>';
+        '<button class="btn ghost" onclick="pageGrand()">'+t('我的年度拼圖','My puzzle of the year')+'（'+countTxt()+'）</button>'+
+        '<button class="btn soft" onclick="saveImage(\'me\')">'+t('存成圖片','Save as image')+'</button>';
   }
   show(header()+
-    '<p class="center" style="margin:14px 0 0"><span class="badge">'+esc(me.n)+' 的友情角色</span></p>'+
+    '<p class="center" style="margin:14px 0 0"><span class="badge">'+t(esc(me.n)+' 的友情角色',esc(me.n)+'’s friendship role')+'</span></p>'+
     '<div class="piece-wrap art">'+(artFn=function(){return singleSVG(me,240);})()+'</div>'+
-    '<h2 class="role-zh">'+r.zh+'</h2><p class="role-en">'+r.en+'</p>'+
-    '<p class="tagline">「'+r.tag+'」</p>'+
-    (flow.inviter? cta+'<hr class="rule">' : '')+
-    '<div class="box"><p>'+r.desc+'</p></div>'+
-    '<div class="box"><h3>你的四個友情面向</h3><div class="dims">'+dims+'</div></div>'+
-    '<div class="box"><h3>你的友情成分</h3><div class="bars">'+bars+'</div>'+(sr?'<p class="note" style="margin-top:8px">你的另一面是「'+sr.zh+'」，這讓你在不同朋友面前，有不一樣的樣子。</p>':'')+'</div>'+
-    '<div class="box"><h3>你的超能力</h3><p>'+r.strength+'</p><h3 style="margin-top:10px">給你的小提醒</h3><p>'+r.remind+'</p></div>'+
-    '<div class="box"><h3>心理學小知識</h3><p>'+r.psych+'</p></div>'+
-    '<p class="quote">「'+r.vow+'」</p><p class="thanks">'+thanks+'</p>'+
-    (flow.inviter? '' : cta)+
-    footerLinks()+disclaimer()+refs());
-}
-
-function refs(){
-  return '<details style="margin-top:8px"><summary class="note" style="cursor:pointer">參考資料</summary><p class="note" style="margin-top:6px">Alea, N., & Bluck, S. (2003). Why are you telling me that? A conceptual model of the social function of autobiographical memory. <i>Memory, 11</i>(2).<br>Gable, S. L., Reis, H. T., Impett, E. A., & Asher, E. R. (2004). What do you do when things go right? <i>Journal of Personality and Social Psychology, 87</i>(2).<br>Hall, J. A. (2019). How many hours does it take to make a friend? <i>Journal of Social and Personal Relationships, 36</i>(4).<br>House, J. S. (1981). <i>Work stress and social support.</i> Addison-Wesley.<br>Zhou, W.-X., Sornette, D., Hill, R. A., & Dunbar, R. I. M. (2005). Discrete hierarchical organization of social group sizes. <i>Proceedings of the Royal Society B, 272</i>(1561).</p></details>';
+    '<h2 class="role-name">'+L(r.name)+'</h2>'+
+    '<p class="tagline">「'+L(r.tag)+'」</p>'+
+    '<div class="box"><p>'+L(r.desc)+'</p></div>'+
+    '<div class="box"><h3>'+t('你的四個友情面向','Your four sides of friendship')+'</h3><div class="dims">'+dims+'</div></div>'+
+    '<div class="box"><h3>'+t('你的友情成分','What your friendship is made of')+'</h3><div class="bars">'+bars+'</div>'+(sr?'<p class="note" style="margin-top:8px">'+t('你的另一面是「'+sr.name.zh+'」，這讓你在不同朋友面前，有不一樣的樣子。','Your other side is '+sr.name.en+', which is why you show up a little differently with different friends.')+'</p>':'')+'</div>'+
+    '<div class="box"><h3>'+t('你的超能力','Your superpower')+'</h3><p>'+L(r.strength)+'</p><h3 style="margin-top:10px">'+t('給你的小提醒','A gentle reminder')+'</h3><p>'+L(r.remind)+'</p></div>'+
+    '<div class="box"><h3>'+t('心理學小知識','A little psychology')+'</h3><p>'+L(r.psych)+'</p></div>'+
+    '<p class="quote">「'+L(r.vow)+'」</p><p class="thanks">'+thanks+'</p>'+
+    cta+footerLinks()+disclaimer()+refs());
 }
 
 function doInvite(){
   var me=S.me; if(!me) return startFresh();
-  shareLink(inviteUrl(me),'我做了 Human Space 的年末友情測驗，我是「'+ROLES[me.p].zh+'」。換你補上一塊，完成我們的友誼拼圖 🧩','invite_share');
+  shareLink(inviteUrl(me),t('我做了 Human Space 的年末友情測驗，我是「'+ROLES[me.p].name.zh+'」。換你補上一塊，完成我們的友誼拼圖 🧩','I took Human Space’s year-end friendship quiz — I’m '+ROLES[me.p].name.en+'. Add your piece and complete our puzzle 🧩'),'invite_share');
 }
 
-/* 朋友做完 → 完成雙人拼圖 */
+/* 朋友做完 → 完成雙人拼圖，並預設跳出「傳回」 */
 function completePair(){
   var a=flow.inviter, b=S.me;
   track('pair_complete',{combo:pairKey(a.p,b.p)});
-  // 朋友這邊也記一筆（之後他發起時，這張也在他的年度拼圖裡）
-  addPair(b,a);
+  addPair(b,a); // 朋友這邊也記一筆：發起人就是他年度拼圖的第一塊
   pagePair(a,b,'friend',sceneOf(a.i,a.c));
-  returnPair(); // 預設直接跳出分享視窗，傳回給發起人（同一次點擊內觸發，手機才允許）
+  returnPair();
 }
 
-/* 開啟拼圖連結 */
 function pagePairFromLink(a,b){
-  var me=S.me, role='viewer';
+  var me=S.me;
   if(me && (me.i===a.i || me.i===b.i)){
     var other = me.i===a.i? b : a;
-    var added=addPair(me,other);
-    if(added) track('pair_return_open');
-    role='owner';
+    if(addPair(me,other)) track('pair_return_open');
     return pagePair(me.i===a.i?a:b, other, 'owner');
   }
-  pagePair(a,b,role,sceneOf(a.i,a.c));
+  pagePair(a,b,'viewer',sceneOf(a.i,a.c));
 }
 
 function addPair(me,friend){
@@ -688,89 +715,81 @@ function addPair(me,friend){
 
 var lastPair=null;
 function pagePair(a,b,mode,sc){
+  view(pagePair,arguments);
   if(typeof sc!=='number') sc = (mode==='owner')? myScene() : sceneOf(a.i);
   lastPair={a:a,b:b,c:sc};
-  var key=pairKey(a.p,b.p), P=PAIRS[key];
-  var ra=ROLES[a.p], rb=ROLES[b.p];
+  var P=PAIRS[pairKey(a.p,b.p)], ra=ROLES[a.p], rb=ROLES[b.p];
   var btns='';
   if(mode==='friend'){
-    btns='<div class="qcard" style="background:#fff"><small>Last step</small>記得把拼圖傳回給 '+esc(a.n)+'，他的年度拼圖才會出現你這一塊 💛</div>'+
-         '<button class="btn" onclick="returnPair()">把拼圖傳回給 '+esc(a.n)+'</button>'+
-         '<button class="btn soft" onclick="saveImage(\'pair\')">存成圖片</button>'+
-         '<button class="btn ghost" onclick="flow.inviter=null;doInvite()">我也想邀請其他朋友</button>';
+    btns='<div class="ending"><b>'+t('謝謝你，成為 '+esc(a.n)+' 這一年的一塊拼圖 🧩','Thank you for being a piece of '+esc(a.n)+'’s year 🧩')+'</b></div>'+
+         '<div class="qcard" style="background:#fff"><small>'+t('最後一步','Last step')+'</small>'+t('記得把拼圖傳回給 '+esc(a.n)+'，他的年度拼圖才會出現你這一塊 💛','Send the puzzle back to '+esc(a.n)+' so your piece appears in their puzzle of the year 💛')+'</div>'+
+         '<button class="btn" onclick="returnPair()">'+t('把拼圖傳回給 '+esc(a.n),'Send the puzzle back to '+esc(a.n))+'</button>'+
+         '<button class="btn soft" onclick="saveImage(\'pair\')">'+t('存成圖片','Save as image')+'</button>'+
+         '<button class="btn ghost" onclick="flow.inviter=null;pageGrand()">'+t('邀請朋友，製作我的年度拼圖','Invite friends and make my puzzle of the year')+'</button>'+
+         '<p class="note center">'+t(esc(a.n)+' 已經是你年度拼圖的第一塊了。',esc(a.n)+' is already the first piece of your own puzzle.')+'</p>';
   } else if(mode==='owner'){
-    btns='<button class="btn" onclick="pageGrand()">回到我的年度拼圖（'+Math.min(S.pairs.length,MAX_PIECES)+'/'+MAX_PIECES+'）</button>'+
-         '<button class="btn soft" onclick="saveImage(\'pair\')">存成圖片</button>';
+    btns='<button class="btn" onclick="pageGrand()">'+t('回到我的年度拼圖','Back to my puzzle of the year')+'（'+countTxt()+'）</button>'+
+         '<button class="btn soft" onclick="saveImage(\'pair\')">'+t('存成圖片','Save as image')+'</button>';
   } else {
-    btns='<button class="btn" onclick="startFresh()">我也想玩</button><button class="btn soft" onclick="saveImage(\'pair\')">存成圖片</button>';
+    btns='<button class="btn" onclick="startFresh()">'+t('我也想玩','I want to play too')+'</button><button class="btn soft" onclick="saveImage(\'pair\')">'+t('存成圖片','Save as image')+'</button>';
   }
   show(header()+
     '<p class="center" style="margin:12px 0 0"><span class="badge">'+esc(a.n)+' × '+esc(b.n)+'</span></p>'+
     '<div class="piece-wrap art">'+(artFn=function(){return pairSVG(a,b,300,lastPair.c);})()+'</div>'+
-    '<h2 class="pair-name">'+P.zh+'</h2><p class="pair-en">'+P.en+'</p>'+
-    '<div class="box"><p>'+P.story+'</p></div>'+
-    '<div class="box"><h3>你們在拼圖裡的位置</h3>'+
-      '<div class="dims"><div class="dim"><i class="dot" style="background:'+ra.color+'"></i><div><b>'+esc(a.n)+'｜'+ra.zh+'</b><span>'+ra.strength+'</span></div></div>'+
-      '<div class="dim"><i class="dot" style="background:'+rb.color+'"></i><div><b>'+esc(b.n)+'｜'+rb.zh+'</b><span>'+rb.strength+'</span></div></div></div></div>'+
-    '<div class="box"><h3>給你們的小提醒</h3><p>'+P.tip+'</p></div>'+
-    '<div class="qcard"><small>A question for the two of you</small>'+P.card+'</div>'+
+    '<h2 class="pair-name">'+L(P.name)+'</h2>'+
+    '<div class="box"><p>'+L(P.story)+'</p></div>'+
+    '<div class="box"><h3>'+t('你們在拼圖裡的位置','Where you each fit')+'</h3>'+
+      '<div class="dims"><div class="dim"><i class="dot" style="background:'+ra.color+'"></i><div><b>'+esc(a.n)+'｜'+L(ra.name)+'</b><span>'+L(ra.strength)+'</span></div></div>'+
+      '<div class="dim"><i class="dot" style="background:'+rb.color+'"></i><div><b>'+esc(b.n)+'｜'+L(rb.name)+'</b><span>'+L(rb.strength)+'</span></div></div></div></div>'+
+    '<div class="box"><h3>'+t('給你們的小提醒','A gentle reminder for you two')+'</h3><p>'+L(P.tip)+'</p></div>'+
+    '<div class="qcard"><small>'+t('給你們的一個問題','A question for the two of you')+'</small>'+L(P.card)+'</div>'+
     btns+footerLinks()+disclaimer());
 }
 
 function returnPair(){
   var a=lastPair.a, b=lastPair.b;
-  toast('選擇 LINE 或 IG，傳回給 '+a.n);
-  shareLink(pairUrl(a,b,lastPair.c),'我們的友誼拼圖完成了！我們是「'+PAIRS[pairKey(a.p,b.p)].zh+'」🧩 點開看看：','pair_return_share');
+  toast(t('選擇 LINE 或 IG，傳回給 '+a.n,'Choose LINE or IG to send it back to '+a.n));
+  shareLink(pairUrl(a,b,lastPair.c),t('我們的友誼拼圖完成了！我們是「'+PAIRS[pairKey(a.p,b.p)].name.zh+'」🧩 點開看看：','Our friendship puzzle is complete! We’re '+PAIRS[pairKey(a.p,b.p)].name.en+' 🧩 Take a look:'),'pair_return_share');
 }
-
 function openFriendPair(i){ var f=S.pairs[i]; if(!f||!S.me) return; track('grand_piece_open'); pagePair(S.me,f,'owner'); }
-function nextScene(){ S.scene=(myScene()+1)%SCENES.length; save(S); track('scene_change'); refreshArt(); }
-function remindFriends(){
-  shareLink(inviteUrl(S.me),'我還在等你的那塊拼圖 🧩 做完測驗後，記得按「把拼圖傳回給 '+S.me.n+'」，我的年度拼圖才會出現你喔！','remind_share');
-}
+
 /* 年度拼圖 */
 function pageGrand(){
+  view(pageGrand,arguments);
   var me=S.me; if(!me) return startFresh();
   var fr=S.pairs.slice(0,MAX_PIECES), n=fr.length;
   var line=GRAND_LINES.filter(function(g){return n>=g[0];}).pop();
   var cnt={M:0,H:0,A:0,E:0}; fr.forEach(function(f){cnt[f.p]++;});
   var top=ORDER.slice().sort(function(x,y){return cnt[y]-cnt[x];})[0];
-  var comp = n>0 ? ROLES[top].many.replace('{n}',cnt[top]) : '';
+  var k1=cnt[top], comp = n>0 ? L(ROLES[top].many).replace('{n}',k1).replace('Ally(s)',k1===1?'Ally':'Allies').replace('(s)',k1===1?'':'s') : '';
   track('grand_view',{pieces:n});
   show(header()+
-    '<h2 class="title-zh" style="margin-top:16px">'+esc(me.n)+' 的年度拼圖</h2>'+
-    '<p class="sub">'+(n+1)+' / '+(MAX_PIECES+1)+' pieces</p>'+
+    '<h2 class="title" style="margin-top:16px">'+t(esc(me.n)+' 的年度拼圖',esc(me.n)+'’s puzzle of the year')+'</h2>'+
+    '<p class="note center" style="margin:0">'+t('已拼上 '+(n+1)+' / '+(MAX_PIECES+1)+' 塊',(n+1)+' of '+(MAX_PIECES+1)+' pieces')+'</p>'+
     '<div class="piece-wrap art">'+(artFn=function(){return grandSVG(S.me,S.pairs.slice(0,MAX_PIECES),300);})()+'</div>'+
-    (SCENES.length>1? '<button class="link" onclick="nextScene()">換一個場景 ↻</button>':'')+
-    (n? '<p class="note center">點一下朋友的拼圖，看你們的配對 👆</p><p class="quote" style="font-size:17px">'+line[1]+'</p><p class="center">'+comp+'</p>'
-      : '<p class="center">左上那塊是你。</p>'+howToHost())+
-    (S.pairs.length>MAX_PIECES? '<p class="note center">你的 4 塊已經拼滿了。之後朋友傳回的拼圖，還是可以從他們的連結打開看。</p>':'')+
-    '<p class="note center">年度拼圖存在這支手機的瀏覽器裡。換手機或清除瀏覽紀錄會不見，記得存成圖片。</p>'+
+    (n? '<p class="note center">'+t('點一下朋友的拼圖，看你們的配對 👆','Tap a friend’s piece to see your match 👆')+'</p><p class="quote" style="font-size:17px">'+L(line[1])+'</p><p class="center">'+comp+'</p>'
+      : '<p class="center">'+t('左上那塊是你。','The top-left piece is you.')+'</p>'+howToHost())+
+    '<p class="note center">'+t('年度拼圖存在這支手機的瀏覽器裡<br>換手機或清除瀏覽紀錄會不見，記得存成圖片','Your puzzle is saved in this phone’s browser<br>It will be lost if you switch phones or clear your history — save it as an image')+'</p>'+
+    (n<MAX_PIECES? '<p class="note center"><b>'+t('記得提醒朋友做完測驗回傳給你','Remind your friends to send their puzzle back after the quiz')+'</b></p>':'')+
     '<div class="spacer"></div>'+
-    (n<MAX_PIECES? '<button class="btn" onclick="doInvite()">邀請朋友（還差 '+(MAX_PIECES-n)+' 塊）</button><button class="btn ghost" onclick="remindFriends()">提醒已經做完、但還沒傳回的朋友</button>' : '')+
-    (n? '<button class="btn soft" onclick="saveImage(\'grand\')">存成圖片</button>':'')+
-    '<button class="btn ghost" onclick="pageMyResult()">看我的友情角色</button>'+footerLinks()+refs());
+    (n<MAX_PIECES? '<button class="btn" onclick="doInvite()">'+t('邀請朋友（還差 '+(MAX_PIECES-n)+' 塊）','Invite friends ('+(MAX_PIECES-n)+' to go)')+'</button>' : '')+
+    (n? '<button class="btn soft" onclick="saveImage(\'grand\')">'+t('存成圖片','Save as image')+'</button>':'')+
+    '<button class="btn ghost" onclick="pageMyResult()">'+t('我的友情角色','My friendship role')+'</button>'+footerLinks()+refs());
 }
 
 /* =========================================================
    存成圖片（1080×1920，9:16）
    ========================================================= */
-var imgCache={};
-function loadImg(src){
-  if(imgCache[src]) return imgCache[src];
-  imgCache[src]=new Promise(function(res){ var im=new Image(); im.crossOrigin='anonymous'; im.onload=function(){res(im);}; im.onerror=function(){res(null);}; im.src=src; });
-  return imgCache[src];
-}
 function wrap(ctx,text,x,y,maxW,lh,maxLines){
-  var chars=Array.from(text), line='', lines=[];
-  var noStart='，。、：；！？」』）…';
-  chars.forEach(function(ch){ var t=line+ch; if(ctx.measureText(t).width>maxW && line && noStart.indexOf(ch)<0){ lines.push(line); line=ch; } else line=t; });
-  if(line) lines.push(line);
+  var noStart='，。、：；！？」』）…,.;:!?';
+  var tokens = LANG==='en'? text.split(/(\s+)/) : Array.from(text);
+  var line='', lines=[];
+  tokens.forEach(function(tk){ var tt=line+tk; if(ctx.measureText(tt).width>maxW && line.trim() && noStart.indexOf(tk)<0){ lines.push(line.trim()); line=tk.trim(); } else line=tt; });
+  if(line.trim()) lines.push(line.trim());
   if(maxLines && lines.length>maxLines){ lines=lines.slice(0,maxLines); lines[maxLines-1]=lines[maxLines-1].slice(0,-1)+'…'; }
   lines.forEach(function(l,i){ ctx.fillText(l,x,y+i*lh); });
   return y+lines.length*lh;
 }
-// cell = {p,pose} 或 null；box = {x,y,w,scene} 或 null；imgs = 已載入的圖（src → Image）
 function drawCell(ctx,x,y,s,e,cell,box,imgs){
   var p=new Path2D(piecePath(x,y,s,e)), r=cell?ROLES[cell.p]:null;
   var sim=box? imgs[sceneSrc(box.scene)] : null;
@@ -788,7 +807,7 @@ function drawCell(ctx,x,y,s,e,cell,box,imgs){
     else {
       ctx.beginPath(); ctx.arc(x+s/2,y+s*.42,s*.2,0,Math.PI*2); ctx.fillStyle=sim?r.color:'#FBF7F0'; ctx.fill();
       ctx.lineWidth=3; ctx.strokeStyle='rgba(73,66,33,.3)'; ctx.stroke();
-      ctx.fillStyle=sim?'#fff':r.color; ctx.font='700 '+Math.round(s*.18)+'px "Noto Serif TC", serif'; ctx.textAlign='center'; ctx.fillText(r.zh.charAt(0),x+s/2,y+s*.49);
+      ctx.fillStyle=sim?'#fff':r.color; ctx.font='700 '+Math.round(s*.18)+'px "Noto Serif TC", serif'; ctx.textAlign='center'; ctx.fillText(roleMark(cell.p),x+s/2,y+s*.49);
     }
   }
   ctx.lineWidth=4; ctx.strokeStyle=cell?'rgba(73,66,33,.6)':'rgba(73,66,33,.35)';
@@ -803,13 +822,13 @@ function drawLabel(ctx,x,y,s,label){
 function cardBase(ctx,W,H,logo){
   ctx.fillStyle='#F6EFE4'; ctx.fillRect(0,0,W,H);
   ctx.strokeStyle='rgba(73,66,33,.25)'; ctx.lineWidth=3; ctx.strokeRect(40,40,W-80,H-80);
-  if(logo){ var lh=110, lw=logo.width*lh/logo.height; ctx.drawImage(logo,(W-lw)/2,90,lw,lh); }
+  if(logo){ var lh=80, lw=logo.width*lh/logo.height; ctx.drawImage(logo,(W-lw)/2,100,lw,lh); }
   ctx.fillStyle='#7a7356'; ctx.textAlign='center';
   ctx.font='italic 600 40px "Playfair Display", serif'; ctx.fillText('THE LITTLE PIECES OF US',W/2,260);
 }
 function cardFooter(ctx,W,H){
   ctx.fillStyle='#7a7356'; ctx.textAlign='center';
-  ctx.font='600 32px "Noto Serif TC", serif'; ctx.fillText('Human Space · 生活的第三空間',W/2,H-130);
+  ctx.font='600 32px "Noto Serif TC", serif'; ctx.fillText(t('Human Space · 生活的第三空間','Human Space · A third space for life'),W/2,H-130);
   ctx.font='italic 28px "Playfair Display", serif'; ctx.fillText('@humanspace____',W/2,H-85);
 }
 
@@ -826,33 +845,31 @@ function renderCard(kind,useImg){
     if(kind==='me'){
       var me=S.me, r=ROLES[me.p];
       drawCell(ctx,(W-560)/2,340,560,[0,1,0,-1],{p:me.p,pose:poseOf(me)},null,imgs);
-      ctx.fillStyle='#494221'; ctx.font='700 46px "Noto Serif TC", serif'; ctx.fillText(me.n+' 的友情角色',W/2,1010);
-      ctx.font='700 96px "Noto Serif TC", serif'; ctx.fillText(r.zh,W/2,1130);
-      ctx.fillStyle='#7a7356'; ctx.font='italic 600 46px "Playfair Display", serif'; ctx.fillText(r.en,W/2,1200);
-      ctx.fillStyle='#494221'; ctx.font='42px "Noto Serif TC", serif'; var y=wrap(ctx,'「'+r.tag+'」',W/2,1300,860,64,2);
-      ctx.font='600 42px "Noto Serif TC", serif'; y=wrap(ctx,'「'+r.vow+'」',W/2,y+50,860,64,2);
-      ctx.fillStyle='#7a7356'; ctx.font='36px "Noto Serif TC", serif'; wrap(ctx,r.thanks[hashNum(me.i)%r.thanks.length],W/2,y+40,860,56,2);
+      ctx.fillStyle='#494221'; ctx.font='700 46px "Noto Serif TC", serif'; ctx.fillText(t(me.n+' 的友情角色',me.n+'’s friendship role'),W/2,1010);
+      ctx.font='700 '+(LANG==='en'?80:96)+'px "Noto Serif TC", serif'; ctx.fillText(L(r.name),W/2,1130);
+      ctx.font='42px "Noto Serif TC", serif'; var y=wrap(ctx,'「'+L(r.tag)+'」',W/2,1240,860,64,2);
+      ctx.font='600 42px "Noto Serif TC", serif'; y=wrap(ctx,'「'+L(r.vow)+'」',W/2,y+50,860,64,2);
+      ctx.fillStyle='#7a7356'; ctx.font='36px "Noto Serif TC", serif'; wrap(ctx,L(r.thanks[hashNum(me.i)%r.thanks.length]),W/2,y+40,860,56,2);
     } else if(kind==='pair'){
       var a=lastPair.a,b=lastPair.b,P=PAIRS[pairKey(a.p,b.p)], s=400, x1=(W-2*s)/2, used={};
       var pbox={x:x1,y:400,w:2*s,scene:lastPair.c};
       drawCell(ctx,x1,400,s,[0,1,0,0],{p:a.p,pose:poseOf(a,used)},pbox,imgs);
       drawCell(ctx,x1+s,400,s,[0,0,0,-1],{p:b.p,pose:poseOf(b,used)},pbox,imgs);
       drawLabel(ctx,x1,400,s,a.n); drawLabel(ctx,x1+s,400,s,b.n);
-      ctx.fillStyle='#494221'; ctx.font='700 88px "Noto Serif TC", serif'; ctx.fillText(P.zh,W/2,1000);
-      ctx.fillStyle='#7a7356'; ctx.font='italic 600 46px "Playfair Display", serif'; ctx.fillText(P.en,W/2,1070);
-      ctx.fillStyle='#494221'; ctx.font='40px "Noto Serif TC", serif'; var y2=wrap(ctx,P.story,W/2,1170,860,64,4);
+      ctx.fillStyle='#494221'; ctx.font='700 '+(LANG==='en'?70:88)+'px "Noto Serif TC", serif'; ctx.fillText(L(P.name),W/2,1020);
+      ctx.font='40px "Noto Serif TC", serif'; var y2=wrap(ctx,L(P.story),W/2,1120,860,64,5);
       ctx.strokeStyle='#494221'; ctx.lineWidth=3; ctx.setLineDash([14,10]); ctx.strokeRect(130,y2+30,W-260,190); ctx.setLineDash([]);
-      ctx.fillStyle='#7a7356'; ctx.font='italic 30px "Playfair Display", serif'; ctx.fillText('A question for the two of you',W/2,y2+90);
-      ctx.fillStyle='#494221'; ctx.font='600 38px "Noto Serif TC", serif'; wrap(ctx,P.card,W/2,y2+150,760,56,2);
+      ctx.fillStyle='#7a7356'; ctx.font='30px "Noto Serif TC", serif'; ctx.fillText(t('給你們的一個問題','A question for the two of you'),W/2,y2+90);
+      ctx.fillStyle='#494221'; ctx.font='600 38px "Noto Serif TC", serif'; wrap(ctx,L(P.card),W/2,y2+150,760,56,2);
     } else {
       var me2=S.me, fr=S.pairs.slice(0,MAX_PIECES), E=gridEdges(me2.i), cells=grandCells(me2,fr), gs=370, pad=(W-GN*gs)/2;
-      ctx.fillStyle='#494221'; ctx.font='700 58px "Noto Serif TC", serif'; ctx.fillText(me2.n+' 的年度拼圖',W/2,370);
+      ctx.fillStyle='#494221'; ctx.font='700 58px "Noto Serif TC", serif'; ctx.fillText(t('我的年度拼圖','My puzzle of the year'),W/2,370);
       var gbox={x:pad,y:470,w:GN*gs,scene:myScene()};
       for(var r2=0;r2<GN;r2++)for(var c2=0;c2<GN;c2++){ drawCell(ctx,pad+c2*gs,470+r2*gs,gs,E(r2,c2),cells[r2][c2],gbox,imgs); }
       for(var r3=0;r3<GN;r3++)for(var c3=0;c3<GN;c3++){ var cl=cells[r3][c3]; if(cl) drawLabel(ctx,pad+c3*gs,470+r3*gs,gs,cl.n); }
-      var n=fr.length, line=GRAND_LINES.filter(function(g){return n>=g[0];}).pop();
-      ctx.fillStyle='#494221'; ctx.font='600 44px "Noto Serif TC", serif'; var gy=wrap(ctx,line?line[1]:'',W/2,1350,860,66,4);
-      ctx.fillStyle='#7a7356'; ctx.font='36px "Noto Serif TC", serif'; ctx.textAlign='center'; ctx.fillText(n+' / '+MAX_PIECES+' 位最親密的朋友，一起拼成了我的這一年',W/2,gy+50);
+      ctx.fillStyle='#494221'; ctx.font='600 50px "Noto Serif TC", serif';
+      ctx.fillText(YEAR,W/2,1390);
+      wrap(ctx,t('謝謝有你，完整了我的拼圖','Thank you for completing my puzzle'),W/2,1470,860,70,2);
     }
     cardFooter(ctx,W,H);
     return cv.toDataURL('image/png'); // 圖片跨網域被擋時會丟錯，交給外層改用無圖版本
@@ -861,22 +878,23 @@ function renderCard(kind,useImg){
 
 function saveImage(kind){
   track('image_save',{kind:kind});
-  toast('正在產生圖片…');
+  toast(t('正在產生圖片…','Creating your image…'));
   var go=function(){
     renderCard(kind,true).catch(function(){ return renderCard(kind,false); }).then(function(url){
-      var m=document.getElementById('modalImg'); m.src=url;
+      document.getElementById('modalImg').src=url;
       var dl=document.getElementById('dlBtn'); dl.href=url;
       var ios=/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
       dl.style.display= ios? 'none':'block';
-      document.getElementById('modalTip').textContent= ios? '長按圖片，選「加入照片」儲存' : '長按或點「下載圖片」儲存';
+      document.getElementById('modalTip').textContent= ios? t('長按圖片，選「加入照片」儲存','Press and hold the image, then choose “Add to Photos”') : t('長按或點「下載圖片」儲存','Press and hold, or tap “Download image”');
       document.getElementById('imgModal').classList.add('show');
-    }).catch(function(){ toast('圖片產生失敗，請改用截圖'); });
+    }).catch(function(){ toast(t('圖片產生失敗，請改用截圖','Couldn’t create the image — please take a screenshot')); });
   };
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go();
 }
 
 /* 啟動 */
 window.addEventListener('hashchange', function(){ flow.inviter=null; route(); });
+applyChrome();
 route();
 preloadAssets();
 </script>
