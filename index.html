@@ -135,8 +135,14 @@ p{line-height:1.8;font-size:15px;margin:0 0 12px}
 /* =========================================================
    設定：圖片（暫用 HSP 測驗角色圖，之後換成新插畫只要改這裡）
    ========================================================= */
-var IMG_BASE = 'https://human-space-hms.github.io/HSP/';
-var LOGO = IMG_BASE + 'logo.png';
+var LOGO = 'https://human-space-hms.github.io/HSP/logo.png';
+// 插畫：和 index.html 放在同一層（不開資料夾）。檔案還沒上傳前，會自動用色塊代替。
+var ASSET_BASE = '';
+var SCENES = ['bg-1.jpg','bg-2.jpg','bg-3.jpg'];   // 背景場景，2048×2048，要加第 4 張就加 'bg-4.jpg'
+var POSES = 2;                                       // 每個角色的姿勢數，有 3 種就改成 3
+var CHAR_FILE = {M:'memory',H:'heart',A:'action',E:'easy'}; // 角色檔名：memory-1.png、memory-2.png…
+function charSrc(role,pose){ return ASSET_BASE+CHAR_FILE[role]+'-'+(pose+1)+'.png'; }
+function sceneSrc(i){ return ASSET_BASE+SCENES[i]; }
 var LINKS = {
   ig: 'https://www.instagram.com/humanspace____/',
   support: 'https://human-space-hms.github.io/Library/support-notes.html',
@@ -293,7 +299,8 @@ function howToJoin(n){
 /* =========================================================
    工具
    ========================================================= */
-var STORE_KEY = 'hsPieces.v1';
+var STORE_KEY = 'hsPieces.v3';
+try{ ['hsPieces.v1','hsPieces.v2'].forEach(function(k){ localStorage.removeItem(k); }); }catch(e){}
 function load(){ try{ return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; }catch(e){ return {}; } }
 function save(s){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(s)); }catch(e){} }
 var S = load(); S.pairs = S.pairs || [];
@@ -311,8 +318,23 @@ function validPerson(p){ return p && typeof p.i==='string' && typeof p.n==='stri
 function cleanName(n){ n=(n||'').replace(/[\u0000-\u001f<>]/g,'').trim(); return Array.from(n).slice(0,8).join(''); }
 
 function baseUrl(){ return location.href.split('#')[0]; }
-function inviteUrl(me){ return baseUrl()+'#i='+enc({v:1,i:me.i,n:me.n,p:me.p,s:me.s,d:me.d}); }
-function pairUrl(a,b){ return baseUrl()+'#p='+enc({v:1,a:slim(a),b:slim(b)}); }
+function inviteUrl(me){ return baseUrl()+'#i='+enc({v:1,i:me.i,n:me.n,p:me.p,s:me.s,d:me.d,c:myScene()}); }
+function pairUrl(a,b,c){ return baseUrl()+'#p='+enc({v:1,a:slim(a),b:slim(b),c:c}); }
+function sceneOf(hostId,c){ if(typeof c==='number' && c>=0 && c<SCENES.length) return c; return hashNum(hostId||'hs')%SCENES.length; }
+function myScene(){ if(!S.me) return 0; return (typeof S.scene==='number' && S.scene<SCENES.length)? S.scene : sceneOf(S.me.i); }
+function poseOf(person,used){
+  var p=hashNum((person&&person.i)||'')%POSES;
+  if(used){ for(var k=0;k<POSES;k++){ var cand=(p+k)%POSES; if(!used[person.p+cand]){ p=cand; break; } } used[person.p+p]=1; }
+  return p;
+}
+/* 插畫預載：載到的才使用，沒有就用色塊 */
+var AV={}, artFn=null;
+function preloadAssets(){
+  var list=SCENES.map(function(_,i){return sceneSrc(i);});
+  ORDER.forEach(function(r){ for(var k=0;k<POSES;k++) list.push(charSrc(r,k)); });
+  return Promise.all(list.map(function(src){ return loadImg(src).then(function(im){ AV[src]=!!im; }); })).then(refreshArt);
+}
+function refreshArt(){ var el=document.querySelector('.page:not(.out) .art'); if(el && artFn) el.innerHTML=artFn(); }
 function slim(p){ return {i:p.i,n:p.n,p:p.p,s:p.s||null,d:p.d}; }
 function pairKey(x,y){ var a=[x,y].sort(function(m,n){return ORDER.indexOf(m)-ORDER.indexOf(n);}); return a.join(''); }
 
@@ -353,31 +375,46 @@ function piecePath(x,y,s,e){
 var svgUid=0;
 function labelSVG(x,y,s,label){
   if(!label) return '';
-  var fs=Math.round(s*.11), lw=Math.max(fs*2.2, Array.from(label).length*fs*.95+fs), ly=y+s*.56;
+  var fs=Math.round(s*.11), lw=Math.max(fs*2.2, Array.from(label).length*fs*.95+fs), ly=y+s*.78;
   return '<rect x="'+(x+s/2-lw/2)+'" y="'+ly+'" width="'+lw+'" height="'+(fs*1.5)+'" rx="'+(fs*.75)+'" fill="#FBF7F0" opacity=".94"/><text x="'+(x+s/2)+'" y="'+(ly+fs*1.08)+'" text-anchor="middle" font-size="'+fs+'" font-weight="700" fill="#494221" font-family="Noto Serif TC, serif">'+esc(label)+'</text>';
 }
-function pieceSVG(x,y,s,e,role,label,cls){
-  var r=ROLES[role], id='c'+(++svgUid), d=piecePath(x,y,s,e);
-  var img=r? '<image href="'+IMG_BASE+r.img+'" x="'+(x+s*.22)+'" y="'+(y+s*.10)+'" width="'+(s*.56)+'" height="'+(s*.54)+'" preserveAspectRatio="xMidYMid meet" clip-path="url(#'+id+')"/>' : '';
-  var fill=r? r.color : 'none';
-  var stroke=r? 'rgba(73,66,33,.55)' : 'rgba(73,66,33,.35)';
-  var dash=r? '' : ' stroke-dasharray="6 6"';
-  var lab=labelSVG(x,y,s,label);
-  var q=!r? '<text x="'+(x+s/2)+'" y="'+(y+s*.58)+'" text-anchor="middle" font-size="'+Math.round(s*.28)+'" fill="rgba(73,66,33,.35)" font-family="Playfair Display, serif" font-style="italic">?</text>' : '';
-  return '<g class="'+(cls||'')+'"><clipPath id="'+id+'"><path d="'+d+'"/></clipPath><path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="2"'+dash+'/>'+img+q+lab+'</g>';
+// 一塊拼圖：cell = {p:角色, pose:姿勢} 或 null（空位）；box = 背景場景的位置 {x,y,w,scene} 或 null
+function cellSVG(x,y,s,e,cell,box,cls){
+  var id='c'+(++svgUid), d=piecePath(x,y,s,e), r=cell?ROLES[cell.p]:null;
+  var out='<clipPath id="'+id+'"><path d="'+d+'"/></clipPath>';
+  var ssrc=box?sceneSrc(box.scene):null, hasScene=!!(ssrc&&AV[ssrc]);
+  if(hasScene){
+    out+='<image href="'+ssrc+'" x="'+box.x+'" y="'+box.y+'" width="'+box.w+'" height="'+box.w+'" preserveAspectRatio="xMidYMid slice" clip-path="url(#'+id+')"/>';
+    if(!cell) out+='<path d="'+d+'" fill="rgba(40,34,18,.58)"/>'; // 還沒到的朋友：燈還沒開
+  } else {
+    out+='<path d="'+d+'" fill="'+(r?r.color:'#EFE6D8')+'"/>';
+  }
+  if(cell){
+    var csrc=charSrc(cell.p,cell.pose||0);
+    if(AV[csrc]) out+='<image href="'+csrc+'" x="'+(x+s*.15)+'" y="'+(y+s*.08)+'" width="'+(s*.7)+'" height="'+(s*.7)+'" preserveAspectRatio="xMidYMid meet" clip-path="url(#'+id+')"/>';
+    else out+='<circle cx="'+(x+s/2)+'" cy="'+(y+s*.42)+'" r="'+(s*.2)+'" fill="'+(hasScene?r.color:'#FBF7F0')+'" stroke="rgba(73,66,33,.3)" stroke-width="2"/><text x="'+(x+s/2)+'" y="'+(y+s*.49)+'" text-anchor="middle" font-size="'+Math.round(s*.18)+'" font-weight="700" fill="'+(hasScene?'#fff':r.color)+'" font-family="Noto Serif TC, serif">'+r.zh.charAt(0)+'</text>';
+  } else {
+    out+='<text x="'+(x+s/2)+'" y="'+(y+s*.56)+'" text-anchor="middle" font-size="'+Math.round(s*.26)+'" fill="'+(hasScene?'rgba(255,255,255,.65)':'rgba(73,66,33,.3)')+'" font-family="Playfair Display, serif" font-style="italic">?</text>';
+  }
+  out+='<path d="'+d+'" fill="none" stroke="'+(cell?'rgba(73,66,33,.6)':'rgba(73,66,33,.35)')+'" stroke-width="2"'+(cell?'':' stroke-dasharray="6 6"')+'/>';
+  return '<g class="'+(cls||'')+'">'+out+'</g>';
 }
-
-// 雙人拼圖：左右兩塊互扣
-function pairSVG(a,b,w){
-  var s=w*.40, gap=0, y=s*.28, x1=(w-2*s)/2, x2=x1+s+gap;
-  var h=s*1.55;
+function pieceSVG(x,y,s,e,role,label,cls,pose){
+  return cellSVG(x,y,s,e,role?{p:role,pose:pose||0}:null,null,cls)+labelSVG(x,y,s,label);
+}
+// 雙人拼圖：用場景上半部的兩格
+function pairSVG(a,b,w,scene){
+  var s=w*.40, y=s*.28, x1=(w-2*s)/2, x2=x1+s, h=s*1.55, used={};
+  var box=(typeof scene==='number')? {x:x1,y:y,w:2*s,scene:scene} : null;
+  var ca=a&&a.p? {p:a.p,pose:poseOf(a,used)} : null, cb=b&&b.p? {p:b.p,pose:poseOf(b,used)} : null;
   return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" class="glow">'+
-    pieceSVG(x1,y,s,[0,1,0,0],a.p,'','slide-l')+pieceSVG(x2,y,s,[0,0,0,-1],b.p,'','slide-r')+'<g class="pop">'+labelSVG(x1,y,s,a.n)+labelSVG(x2,y,s,b.n)+'</g></svg>';
+    cellSVG(x1,y,s,[0,1,0,0],ca,box,'slide-l')+cellSVG(x2,y,s,[0,0,0,-1],cb,box,'slide-r')+
+    '<g class="pop">'+labelSVG(x1,y,s,a&&a.n)+labelSVG(x2,y,s,b&&b.n)+'</g></svg>';
 }
-// 單塊
+// 單塊（個人結果）
 function singleSVG(p,w){
   var s=w*.62, x=(w-s)/2, y=s*.12;
-  return '<svg width="'+w+'" height="'+(s*1.3)+'" viewBox="0 0 '+w+' '+(s*1.3)+'" class="pop">'+pieceSVG(x,y,s,[0,1,0,-1],p.p,'','')+'</svg>';
+  return '<svg width="'+w+'" height="'+(s*1.3)+'" viewBox="0 0 '+w+' '+(s*1.3)+'" class="pop">'+cellSVG(x,y,s,[0,1,0,-1],{p:p.p,pose:poseOf(p)},null,'')+'</svg>';
 }
 // 年度拼圖 3×3，中間是自己
 var GN=2; // 2×2：你在左上，朋友依序填右上、左下、右下
@@ -389,16 +426,17 @@ function gridEdges(seed){
   return function(r,c){ return [r===0?0:-v[r-1][c], c===GN-1?0:h[r][c], r===GN-1?0:v[r][c], c===0?0:-h[r][c-1]]; };
 }
 function grandCells(me,friends){
-  var cells=[]; for(var r=0;r<GN;r++){cells[r]=[];for(var c=0;c<GN;c++)cells[r][c]=null;}
-  cells[ME_POS[0]][ME_POS[1]]={p:me.p,n:me.n,idx:-1};
-  friends.slice(0,MAX_PIECES).forEach(function(f,i){ var rc=GRID_ORDER[i]; cells[rc[0]][rc[1]]={p:f.p,n:f.n,idx:i}; });
+  var cells=[], used={}; for(var r=0;r<GN;r++){cells[r]=[];for(var c=0;c<GN;c++)cells[r][c]=null;}
+  cells[ME_POS[0]][ME_POS[1]]={p:me.p,n:me.n,idx:-1,pose:poseOf(me,used)};
+  friends.slice(0,MAX_PIECES).forEach(function(f,i){ var rc=GRID_ORDER[i]; cells[rc[0]][rc[1]]={p:f.p,n:f.n,idx:i,pose:poseOf(f,used)}; });
   return cells;
 }
 function grandSVG(me,friends,w){
   var s=w/(GN+.5), pad=(w-GN*s)/2, E=gridEdges(me.i), cells=grandCells(me,friends), out='', labs='', hits='';
+  var box={x:pad,y:pad,w:GN*s,scene:myScene()};
   for(var r=0;r<GN;r++)for(var c=0;c<GN;c++){
     var cell=cells[r][c], x=pad+c*s, y=pad+r*s;
-    out+=pieceSVG(x,y,s,E(r,c),cell?cell.p:null,'',cell?'pop':'');
+    out+=cellSVG(x,y,s,E(r,c),cell,box,cell?'pop':'');
     if(cell) labs+=labelSVG(x,y,s,cell.n);
     if(cell && cell.idx>=0) hits+='<rect x="'+x+'" y="'+y+'" width="'+s+'" height="'+s+'" fill="transparent" style="cursor:pointer" onclick="openFriendPair('+cell.idx+')"><title>看我們的配對</title></rect>';
   }
@@ -452,6 +490,7 @@ var flow={ans:[],qi:0,name:'',inviter:null};
 
 function route(){
   var h=location.hash||'';
+  if(h==='#reset') return pageReset();
   if(h.indexOf('#i=')===0){
     var inv=dec(h.slice(3));
     if(!validPerson(inv)) return pageBroken();
@@ -461,11 +500,21 @@ function route(){
   if(h.indexOf('#p=')===0){
     var pr=dec(h.slice(3));
     if(!pr || !validPerson(pr.a) || !validPerson(pr.b)) return pageBroken();
+    if(typeof pr.c==='number') pr.a.c=pr.c;
     return pagePairFromLink(pr.a, pr.b);
   }
   return pageCover();
 }
 
+function pageReset(){
+  show(header()+'<h2 class="title-zh" style="margin-top:30px">清除這台裝置的紀錄？</h2><p class="center">會刪除你的測驗結果和年度拼圖，朋友那邊的紀錄不受影響。</p><div class="spacer"></div><button class="btn" onclick="doReset()">確認清除</button><button class="btn ghost" onclick="history.replaceState(null,\'\',baseUrl());pageCover()">取消</button>');
+}
+function doReset(){
+  try{ localStorage.removeItem(STORE_KEY); }catch(e){}
+  S={pairs:[]}; flow.inviter=null;
+  history.replaceState(null,'',baseUrl());
+  toast('已清除'); pageCover();
+}
 function pageBroken(){
   show(header()+'<h2 class="title-zh" style="margin-top:30px">這個連結好像不完整</h2><p class="center">可能是複製時少了一段。請朋友再傳一次，或者你也可以先開始自己的拼圖。</p><div class="spacer"></div><button class="btn" onclick="startFresh()">開始我的友情測驗</button>');
 }
@@ -476,13 +525,14 @@ function pageCover(){
     '<h1 class="title-en">The Little Pieces of Us</h1>'+
     '<h2 class="title-zh">謝謝你，成為我這一年的一塊拼圖。</h2>'+
     '<p class="sub">A little thank-you to the people who made this year ours.</p>'+
-    '<div class="piece-wrap">'+pairSVG({p:'M',n:''},{p:'H',n:''},250)+'</div>'+
+    '<div class="piece-wrap art">'+(artFn=function(){return pairSVG({i:'a',p:'M',n:''},{i:'b',p:'H',n:''},250,0);})()+'</div>'+
     '<p class="center">Human Space 的兩位創辦人，是認識了 20 年的朋友。<br>年末了，想邀請你回頭看看身邊重要的人：<br>先認識你在友情裡的樣子，再和朋友一起拼出你們的拼圖。</p>'+
     '<p class="note center">8 題｜約 2 分鐘｜不用註冊｜和最親密的 3 位朋友一起拼</p><div class="spacer"></div>';
   if(has){
     html+='<button class="btn" onclick="pageMyResult()">看我的友情角色</button>'+
           '<button class="btn ghost" onclick="pageGrand()">我的年度拼圖（'+Math.min(S.pairs.length,MAX_PIECES)+'/'+MAX_PIECES+'）</button>'+
-          '<button class="link" onclick="startFresh()">重新測驗</button>';
+          '<button class="link" onclick="startFresh()">重新測驗</button>'+
+          '<button class="link" style="font-size:12px" onclick="pageReset()">清除這台裝置的紀錄</button>';
   } else {
     html+='<button class="btn" onclick="startFresh()">翻開，開始測驗</button>';
   }
@@ -490,7 +540,7 @@ function pageCover(){
 }
 
 function pageOwnInvite(){
-  show(header()+'<h2 class="title-zh" style="margin-top:24px">這是你自己的邀請連結 🧩</h2><div class="piece-wrap">'+singleSVG(S.me,200)+'</div>'+howToHost()+'<div class="spacer"></div><button class="btn" onclick="doInvite()">傳給朋友</button><button class="btn ghost" onclick="pageGrand()">我的年度拼圖</button>');
+  show(header()+'<h2 class="title-zh" style="margin-top:24px">這是你自己的邀請連結 🧩</h2><div class="piece-wrap art">'+(artFn=function(){return singleSVG(S.me,200);})()+'</div>'+howToHost()+'<div class="spacer"></div><button class="btn" onclick="doInvite()">傳給朋友</button><button class="btn ghost" onclick="pageGrand()">我的年度拼圖</button>');
 }
 
 function pageInviteWelcome(inv){
@@ -498,7 +548,7 @@ function pageInviteWelcome(inv){
   var html=header()+
     '<h2 class="title-zh" style="margin-top:22px">'+esc(inv.n)+' 給了你一塊拼圖</h2>'+
     '<p class="sub">Someone saved a piece for you.</p>'+
-    '<div class="piece-wrap">'+pairSVG(inv,{p:null,n:''},260)+'</div>'+
+    '<div class="piece-wrap art">'+(artFn=function(){return pairSVG(inv,{p:null,n:''},260,sceneOf(inv.i,inv.c));})()+'</div>'+
     '<p class="center">'+esc(inv.n)+' 是「'+r.zh+'」。<br>做完 8 題友情測驗，補上你的那一塊，<br>完成你們專屬的友誼拼圖。</p>'+
     howToJoin(inv.n)+'<p class="note center">不用註冊｜不急，晚點再做也可以</p><div class="spacer"></div>';
   if(S.me){
@@ -581,7 +631,7 @@ function pageMyResult(fromQuiz){
   }
   show(header()+
     '<p class="center" style="margin:14px 0 0"><span class="badge">'+esc(me.n)+' 的友情角色</span></p>'+
-    '<div class="piece-wrap">'+singleSVG(me,240)+'</div>'+
+    '<div class="piece-wrap art">'+(artFn=function(){return singleSVG(me,240);})()+'</div>'+
     '<h2 class="role-zh">'+r.zh+'</h2><p class="role-en">'+r.en+'</p>'+
     '<p class="tagline">「'+r.tag+'」</p>'+
     (flow.inviter? cta+'<hr class="rule">' : '')+
@@ -610,7 +660,7 @@ function completePair(){
   track('pair_complete',{combo:pairKey(a.p,b.p)});
   // 朋友這邊也記一筆（之後他發起時，這張也在他的年度拼圖裡）
   addPair(b,a);
-  pagePair(a,b,'friend');
+  pagePair(a,b,'friend',sceneOf(a.i,a.c));
   returnPair(); // 預設直接跳出分享視窗，傳回給發起人（同一次點擊內觸發，手機才允許）
 }
 
@@ -624,7 +674,7 @@ function pagePairFromLink(a,b){
     role='owner';
     return pagePair(me.i===a.i?a:b, other, 'owner');
   }
-  pagePair(a,b,role);
+  pagePair(a,b,role,sceneOf(a.i,a.c));
 }
 
 function addPair(me,friend){
@@ -637,8 +687,9 @@ function addPair(me,friend){
 }
 
 var lastPair=null;
-function pagePair(a,b,mode){
-  lastPair={a:a,b:b};
+function pagePair(a,b,mode,sc){
+  if(typeof sc!=='number') sc = (mode==='owner')? myScene() : sceneOf(a.i);
+  lastPair={a:a,b:b,c:sc};
   var key=pairKey(a.p,b.p), P=PAIRS[key];
   var ra=ROLES[a.p], rb=ROLES[b.p];
   var btns='';
@@ -655,7 +706,7 @@ function pagePair(a,b,mode){
   }
   show(header()+
     '<p class="center" style="margin:12px 0 0"><span class="badge">'+esc(a.n)+' × '+esc(b.n)+'</span></p>'+
-    '<div class="piece-wrap">'+pairSVG(a,b,300)+'</div>'+
+    '<div class="piece-wrap art">'+(artFn=function(){return pairSVG(a,b,300,lastPair.c);})()+'</div>'+
     '<h2 class="pair-name">'+P.zh+'</h2><p class="pair-en">'+P.en+'</p>'+
     '<div class="box"><p>'+P.story+'</p></div>'+
     '<div class="box"><h3>你們在拼圖裡的位置</h3>'+
@@ -669,10 +720,11 @@ function pagePair(a,b,mode){
 function returnPair(){
   var a=lastPair.a, b=lastPair.b;
   toast('選擇 LINE 或 IG，傳回給 '+a.n);
-  shareLink(pairUrl(a,b),'我們的友誼拼圖完成了！我們是「'+PAIRS[pairKey(a.p,b.p)].zh+'」🧩 點開看看：','pair_return_share');
+  shareLink(pairUrl(a,b,lastPair.c),'我們的友誼拼圖完成了！我們是「'+PAIRS[pairKey(a.p,b.p)].zh+'」🧩 點開看看：','pair_return_share');
 }
 
 function openFriendPair(i){ var f=S.pairs[i]; if(!f||!S.me) return; track('grand_piece_open'); pagePair(S.me,f,'owner'); }
+function nextScene(){ S.scene=(myScene()+1)%SCENES.length; save(S); track('scene_change'); refreshArt(); }
 function remindFriends(){
   shareLink(inviteUrl(S.me),'我還在等你的那塊拼圖 🧩 做完測驗後，記得按「把拼圖傳回給 '+S.me.n+'」，我的年度拼圖才會出現你喔！','remind_share');
 }
@@ -688,7 +740,8 @@ function pageGrand(){
   show(header()+
     '<h2 class="title-zh" style="margin-top:16px">'+esc(me.n)+' 的年度拼圖</h2>'+
     '<p class="sub">'+(n+1)+' / '+(MAX_PIECES+1)+' pieces</p>'+
-    '<div class="piece-wrap">'+grandSVG(me,fr,300)+'</div>'+
+    '<div class="piece-wrap art">'+(artFn=function(){return grandSVG(S.me,S.pairs.slice(0,MAX_PIECES),300);})()+'</div>'+
+    (SCENES.length>1? '<button class="link" onclick="nextScene()">換一個場景 ↻</button>':'')+
     (n? '<p class="note center">點一下朋友的拼圖，看你們的配對 👆</p><p class="quote" style="font-size:17px">'+line[1]+'</p><p class="center">'+comp+'</p>'
       : '<p class="center">左上那塊是你。</p>'+howToHost())+
     (S.pairs.length>MAX_PIECES? '<p class="note center">你的 4 塊已經拼滿了。之後朋友傳回的拼圖，還是可以從他們的連結打開看。</p>':'')+
@@ -717,19 +770,35 @@ function wrap(ctx,text,x,y,maxW,lh,maxLines){
   lines.forEach(function(l,i){ ctx.fillText(l,x,y+i*lh); });
   return y+lines.length*lh;
 }
-function drawPiece(ctx,x,y,s,e,role,label,imgs,useImg){
-  var p=new Path2D(piecePath(x,y,s,e)), r=ROLES[role];
+// cell = {p,pose} 或 null；box = {x,y,w,scene} 或 null；imgs = 已載入的圖（src → Image）
+function drawCell(ctx,x,y,s,e,cell,box,imgs){
+  var p=new Path2D(piecePath(x,y,s,e)), r=cell?ROLES[cell.p]:null;
+  var sim=box? imgs[sceneSrc(box.scene)] : null;
   ctx.save();
-  if(r){ ctx.fillStyle=r.color; ctx.fill(p); }
-  if(r && useImg && imgs[role]){ ctx.save(); ctx.clip(p); var im=imgs[role], bw=s*.56, bh=s*.54, k=Math.min(bw/im.width,bh/im.height), iw=im.width*k, ih=im.height*k; ctx.drawImage(im,x+(s-iw)/2,y+s*.10+(bh-ih)/2,iw,ih); ctx.restore(); }
-  ctx.lineWidth=4; ctx.strokeStyle=r?'rgba(73,66,33,.55)':'rgba(73,66,33,.3)';
-  if(!r) ctx.setLineDash([12,12]);
+  if(sim){
+    ctx.save(); ctx.clip(p);
+    var k=Math.max(box.w/sim.width,box.w/sim.height), iw=sim.width*k, ih=sim.height*k;
+    ctx.drawImage(sim,box.x+(box.w-iw)/2,box.y+(box.w-ih)/2,iw,ih);
+    if(!cell){ ctx.fillStyle='rgba(40,34,18,.58)'; ctx.fill(p); }
+    ctx.restore();
+  } else { ctx.fillStyle=r?r.color:'#EFE6D8'; ctx.fill(p); }
+  if(cell){
+    var cim=imgs[charSrc(cell.p,cell.pose||0)];
+    if(cim){ ctx.save(); ctx.clip(p); var bw=s*.7, kk=Math.min(bw/cim.width,bw/cim.height), cw=cim.width*kk, ch=cim.height*kk; ctx.drawImage(cim,x+s*.15+(bw-cw)/2,y+s*.08+(bw-ch)/2,cw,ch); ctx.restore(); }
+    else {
+      ctx.beginPath(); ctx.arc(x+s/2,y+s*.42,s*.2,0,Math.PI*2); ctx.fillStyle=sim?r.color:'#FBF7F0'; ctx.fill();
+      ctx.lineWidth=3; ctx.strokeStyle='rgba(73,66,33,.3)'; ctx.stroke();
+      ctx.fillStyle=sim?'#fff':r.color; ctx.font='700 '+Math.round(s*.18)+'px "Noto Serif TC", serif'; ctx.textAlign='center'; ctx.fillText(r.zh.charAt(0),x+s/2,y+s*.49);
+    }
+  }
+  ctx.lineWidth=4; ctx.strokeStyle=cell?'rgba(73,66,33,.6)':'rgba(73,66,33,.35)';
+  if(!cell) ctx.setLineDash([12,12]);
   ctx.stroke(p); ctx.setLineDash([]);
   ctx.restore();
-  if(label) drawLabel(ctx,x,y,s,label);
 }
 function drawLabel(ctx,x,y,s,label){
-  ctx.save(); var fs=Math.round(s*.11); ctx.font='700 '+fs+'px "Noto Serif TC", serif'; var lw=Math.max(fs*2.2,ctx.measureText(label).width+fs); ctx.fillStyle='rgba(251,247,240,.94)'; var rx=x+s/2-lw/2, ry=y+s*.56, rh=fs*1.5; ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(rx,ry,lw,rh,rh/2); else ctx.rect(rx,ry,lw,rh); ctx.fill(); ctx.fillStyle='#494221'; ctx.textAlign='center'; ctx.fillText(label,x+s/2,ry+fs*1.08); ctx.restore();
+  if(!label) return;
+  ctx.save(); var fs=Math.round(s*.11); ctx.font='700 '+fs+'px "Noto Serif TC", serif'; var lw=Math.max(fs*2.2,ctx.measureText(label).width+fs); ctx.fillStyle='rgba(251,247,240,.94)'; var rx=x+s/2-lw/2, ry=y+s*.78, rh=fs*1.5; ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(rx,ry,lw,rh,rh/2); else ctx.rect(rx,ry,lw,rh); ctx.fill(); ctx.fillStyle='#494221'; ctx.textAlign='center'; ctx.fillText(label,x+s/2,ry+fs*1.08); ctx.restore();
 }
 function cardBase(ctx,W,H,logo){
   ctx.fillStyle='#F6EFE4'; ctx.fillRect(0,0,W,H);
@@ -747,14 +816,16 @@ function cardFooter(ctx,W,H){
 function renderCard(kind,useImg){
   var W=1080,H=1920, cv=document.createElement('canvas'); cv.width=W; cv.height=H;
   var ctx=cv.getContext('2d');
-  var srcs=[LOGO].concat(ORDER.map(function(k){return IMG_BASE+ROLES[k].img;}));
+  var srcs=[LOGO].concat(SCENES.map(function(_,i){return sceneSrc(i);}));
+  ORDER.forEach(function(r){ for(var k=0;k<POSES;k++) srcs.push(charSrc(r,k)); });
   return Promise.all(srcs.map(loadImg)).then(function(list){
-    var logo=useImg?list[0]:null, imgs={}; ORDER.forEach(function(k,i){imgs[k]=list[i+1];});
+    var logo=useImg?list[0]:null, imgs={};
+    if(useImg) srcs.forEach(function(src,i){ if(i>0 && list[i]) imgs[src]=list[i]; });
     cardBase(ctx,W,H,logo);
     ctx.textAlign='center';
     if(kind==='me'){
       var me=S.me, r=ROLES[me.p];
-      drawPiece(ctx,(W-560)/2,340,560,[0,1,0,-1],me.p,'',imgs,useImg);
+      drawCell(ctx,(W-560)/2,340,560,[0,1,0,-1],{p:me.p,pose:poseOf(me)},null,imgs);
       ctx.fillStyle='#494221'; ctx.font='700 46px "Noto Serif TC", serif'; ctx.fillText(me.n+' 的友情角色',W/2,1010);
       ctx.font='700 96px "Noto Serif TC", serif'; ctx.fillText(r.zh,W/2,1130);
       ctx.fillStyle='#7a7356'; ctx.font='italic 600 46px "Playfair Display", serif'; ctx.fillText(r.en,W/2,1200);
@@ -762,9 +833,10 @@ function renderCard(kind,useImg){
       ctx.font='600 42px "Noto Serif TC", serif'; y=wrap(ctx,'「'+r.vow+'」',W/2,y+50,860,64,2);
       ctx.fillStyle='#7a7356'; ctx.font='36px "Noto Serif TC", serif'; wrap(ctx,r.thanks[hashNum(me.i)%r.thanks.length],W/2,y+40,860,56,2);
     } else if(kind==='pair'){
-      var a=lastPair.a,b=lastPair.b,P=PAIRS[pairKey(a.p,b.p)], s=400, x1=(W-2*s)/2;
-      drawPiece(ctx,x1,400,s,[0,1,0,0],a.p,'',imgs,useImg);
-      drawPiece(ctx,x1+s,400,s,[0,0,0,-1],b.p,'',imgs,useImg);
+      var a=lastPair.a,b=lastPair.b,P=PAIRS[pairKey(a.p,b.p)], s=400, x1=(W-2*s)/2, used={};
+      var pbox={x:x1,y:400,w:2*s,scene:lastPair.c};
+      drawCell(ctx,x1,400,s,[0,1,0,0],{p:a.p,pose:poseOf(a,used)},pbox,imgs);
+      drawCell(ctx,x1+s,400,s,[0,0,0,-1],{p:b.p,pose:poseOf(b,used)},pbox,imgs);
       drawLabel(ctx,x1,400,s,a.n); drawLabel(ctx,x1+s,400,s,b.n);
       ctx.fillStyle='#494221'; ctx.font='700 88px "Noto Serif TC", serif'; ctx.fillText(P.zh,W/2,1000);
       ctx.fillStyle='#7a7356'; ctx.font='italic 600 46px "Playfair Display", serif'; ctx.fillText(P.en,W/2,1070);
@@ -775,7 +847,8 @@ function renderCard(kind,useImg){
     } else {
       var me2=S.me, fr=S.pairs.slice(0,MAX_PIECES), E=gridEdges(me2.i), cells=grandCells(me2,fr), gs=370, pad=(W-GN*gs)/2;
       ctx.fillStyle='#494221'; ctx.font='700 58px "Noto Serif TC", serif'; ctx.fillText(me2.n+' 的年度拼圖',W/2,370);
-      for(var r2=0;r2<GN;r2++)for(var c2=0;c2<GN;c2++){ var cell=cells[r2][c2]; drawPiece(ctx,pad+c2*gs,470+r2*gs,gs,E(r2,c2),cell?cell.p:null,'',imgs,useImg); }
+      var gbox={x:pad,y:470,w:GN*gs,scene:myScene()};
+      for(var r2=0;r2<GN;r2++)for(var c2=0;c2<GN;c2++){ drawCell(ctx,pad+c2*gs,470+r2*gs,gs,E(r2,c2),cells[r2][c2],gbox,imgs); }
       for(var r3=0;r3<GN;r3++)for(var c3=0;c3<GN;c3++){ var cl=cells[r3][c3]; if(cl) drawLabel(ctx,pad+c3*gs,470+r3*gs,gs,cl.n); }
       var n=fr.length, line=GRAND_LINES.filter(function(g){return n>=g[0];}).pop();
       ctx.fillStyle='#494221'; ctx.font='600 44px "Noto Serif TC", serif'; var gy=wrap(ctx,line?line[1]:'',W/2,1350,860,66,4);
@@ -805,6 +878,7 @@ function saveImage(kind){
 /* 啟動 */
 window.addEventListener('hashchange', function(){ flow.inviter=null; route(); });
 route();
+preloadAssets();
 </script>
 </body>
 </html>
