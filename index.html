@@ -50,6 +50,7 @@ p{line-height:1.8;font-size:15px;margin:0 0 12px}
 .btn{display:block;width:100%;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);font-size:16px;font-weight:600;padding:14px 18px;border-radius:999px;margin:8px 0;cursor:pointer;transition:transform .12s}
 .btn:active{transform:scale(.98)}
 .btn.ghost{background:transparent;color:var(--ink)}
+a.btn{text-align:center;text-decoration:none}
 .btn.soft{background:var(--sand);border-color:var(--sand);color:var(--ink)}
 .link{display:block;background:none;border:0;text-decoration:underline;font-size:14px;color:var(--ink-soft);margin:8px auto;cursor:pointer;padding:6px}
 .row-links{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin-top:6px}
@@ -677,7 +678,7 @@ function pageMyResult(){
     '<div class="box"><h3>'+t('你的超能力','Your superpower')+'</h3><p>'+L(r.strength)+'</p><h3 style="margin-top:10px">'+t('給你的小提醒','A gentle reminder')+'</h3><p>'+L(r.remind)+'</p></div>'+
     '<div class="box"><h3>'+t('心理學小知識','A little psychology')+'</h3><p>'+L(r.psych)+'</p></div>'+
     '<p class="quote">「'+L(r.vow)+'」</p><p class="thanks">'+thanks+'</p>'+
-    cta+footerLinks()+disclaimer()+refs());
+    cta+footerLinks()+disclaimer());
 }
 
 function doInvite(){
@@ -743,7 +744,7 @@ function pagePair(a,b,mode,sc){
       '<div class="dim"><i class="dot" style="background:'+rb.color+'"></i><div><b>'+esc(b.n)+'｜'+L(rb.name)+'</b><span>'+L(rb.strength)+'</span></div></div></div></div>'+
     '<div class="box"><h3>'+t('給你們的小提醒','A gentle reminder for you two')+'</h3><p>'+L(P.tip)+'</p></div>'+
     '<div class="qcard"><small>'+t('給你們的一個問題','A question for the two of you')+'</small>'+L(P.card)+'</div>'+
-    btns+footerLinks()+disclaimer());
+    btns+nextLink()+footerLinks()+disclaimer());
 }
 
 function returnPair(){
@@ -752,6 +753,36 @@ function returnPair(){
   shareLink(pairUrl(a,b,lastPair.c),t('我們的友誼拼圖完成了！我們是「'+PAIRS[pairKey(a.p,b.p)].name.zh+'」🧩 點開看看：','Our friendship puzzle is complete! We’re '+PAIRS[pairKey(a.p,b.p)].name.en+' 🧩 Take a look:'),'pair_return_share');
 }
 function openFriendPair(i){ var f=S.pairs[i]; if(!f||!S.me) return; track('grand_piece_open'); pagePair(S.me,f,'owner'); }
+
+/* 看完拼圖後的兩頁：支持我們 → 寫在最後 */
+function nextLink(){ return '<button class="link" onclick="pageSupport()">'+t('翻到下一頁 →','Next page →')+'</button>'; }
+function pageSupport(){
+  view(pageSupport,arguments);
+  track('support_page_view');
+  show(header()+
+    '<h2 class="title lg" style="margin-top:40px">'+t('喜歡我們的內容嗎？','Enjoying what we make?')+'</h2>'+
+    '<div class="piece-wrap art">'+(artFn=function(){return pairSVG({i:'s1',p:'E',n:''},{i:'s2',p:'A',n:''},220,null);})()+'</div>'+
+    '<p class="center">'+t('Human Space 的測驗、文章和角色都免費開放。<br>每一塊拼圖背後，都是我們和 AI 工具、插畫一起慢慢做出來的。<br>如果你願意，可以幫我們把這盞燈留著 💡','Human Space’s quizzes, stories and characters are free for everyone.<br>Every piece is made slowly by the two of us, with AI tools and illustration.<br>If you’d like, you can help us keep the light on 💡')+'</p>'+
+    '<div class="spacer"></div>'+
+    '<a class="btn" href="'+LINKS.support+'" target="_blank" rel="noopener" onclick="track(\'support_click\',{location:\'pieces_end\'})">'+t('我們需要你的支持','We need your support')+'</a>'+
+    '<a class="btn ghost" href="'+LINKS.library+'" target="_blank" rel="noopener" onclick="track(\'library_click\',{location:\'pieces_end\'})">'+t('更深度認識我們','Get to know us')+'</a>'+
+    '<button class="link" onclick="pageSafety()">'+t('翻到下一頁 →','Next page →')+'</button>');
+}
+function pageSafety(){
+  view(pageSafety,arguments);
+  var items=[
+    [t('這是一個趣味活動','This is a light activity'),t('THE LITTLE PIECES OF US 是心理學啟發的趣味活動，不是心理測驗、診斷或諮商。結果只是看見自己的一個角度，不代表你，也不代表你們的全部。','THE LITTLE PIECES OF US is a light activity inspired by psychology — not a psychological test, diagnosis or counselling. Your result is one way of looking at yourself, not the whole of you or your friendship.')],
+    [t('每段友情都不一樣','Every friendship is different'),t('角色和配對沒有好壞，也不是在替你們的關係打分數。適合你們的相處方式，你們自己最清楚。','There are no better or worse roles or matches, and nothing here scores your friendship. You know best what works for the two of you.')],
+    [t('照顧自己的感受','Take care of your feelings'),t('如果做測驗時想起讓你難過的人或事，那很正常，給自己一點時間。如果這些感受一直影響你的生活，記得找信任的人聊聊，或尋求專業的協助。','If the quiz brings up people or moments that make you sad, that’s okay — give yourself some time. If those feelings keep affecting your daily life, talk to someone you trust or reach out for professional support.')],
+    [t('你的資料','Your data'),t('我們不收集你的名字、Email 或作答內容。結果只存在你的連結和這支手機裡；拿到你分享連結的人，會看到你的暱稱和角色。','We don’t collect your name, email or answers. Your result lives only in your links and on this phone; anyone with a link you share can see your nickname and role.')]
+  ];
+  show(header()+
+    '<h2 class="title lg" style="margin-top:24px">'+t('寫在最後','Before you go')+'</h2>'+
+    items.map(function(it){ return '<div class="box"><h3>'+it[0]+'</h3><p>'+it[1]+'</p></div>'; }).join('')+
+    refs()+'<div class="spacer"></div>'+
+    (S.me? '<button class="btn" onclick="pageGrand()">'+t('回到我的年度拼圖','Back to my puzzle of the year')+'</button>' : '<button class="btn" onclick="startFresh()">'+t('開始我的友情測驗','Start my friendship quiz')+'</button>')+
+    '<button class="link" onclick="history.replaceState(null,\'\',baseUrl());flow.inviter=null;pageCover()">'+t('回到首頁','Back to the start')+'</button>');
+}
 
 /* 年度拼圖 */
 function pageGrand(){
@@ -774,7 +805,7 @@ function pageGrand(){
     '<div class="spacer"></div>'+
     (n<MAX_PIECES? '<button class="btn" onclick="doInvite()">'+t('邀請朋友（還差 '+(MAX_PIECES-n)+' 塊）','Invite friends ('+(MAX_PIECES-n)+' to go)')+'</button>' : '')+
     (n? '<button class="btn soft" onclick="saveImage(\'grand\')">'+t('存成圖片','Save as image')+'</button>':'')+
-    '<button class="btn ghost" onclick="pageMyResult()">'+t('我的友情角色','My friendship role')+'</button>'+footerLinks()+refs());
+    '<button class="btn ghost" onclick="pageMyResult()">'+t('我的友情角色','My friendship role')+'</button>'+nextLink()+footerLinks());
 }
 
 /* =========================================================
