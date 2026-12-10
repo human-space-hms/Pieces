@@ -142,7 +142,7 @@ var LINKS = {
   support: 'https://human-space-hms.github.io/Library/support-notes.html',
   library: 'https://human-space-hms.github.io/Library/index.html'
 };
-var MAX_PIECES = 8; // 年度大拼圖：朋友上限
+var MAX_PIECES = 3; // 年度拼圖：你＋3 位最親密的朋友，共 4 塊（2×2）
 
 /* =========================================================
    內容：角色、題目、雙人組合
@@ -270,10 +270,25 @@ var PAIRS = {
 
 var GRAND_LINES = [
   [1,'第一塊拼圖到了。你的這一年，開始有形狀了。'],
-  [3,'拼圖慢慢變大了。原來你被這麼多人放在心上。'],
-  [5,'你的這一年，是由好多人一起拼成的。'],
-  [8,'謝謝你們，成為我這一年的拼圖。']
+  [2,'只差一塊，你的拼圖就完整了。'],
+  [3,'心理學研究發現，一個人最親密的圈子大約只有 5 個人。今年，這 3 塊拼圖都在離你最近的地方。謝謝你們，成為我這一年的拼圖。']
 ];
+// 共用說明
+function howToHost(){
+  return '<div class="box"><h3>怎麼完成你的年度拼圖</h3><div class="dims">'+
+    '<div class="dim"><i class="dot" style="background:#F8BC52"></i><div><span>把邀請連結傳給你最親密的 3 位朋友。</span></div></div>'+
+    '<div class="dim"><i class="dot" style="background:#DD8F88"></i><div><span>朋友做完 8 題，拼圖會自動跳出「傳回給你」。</span></div></div>'+
+    '<div class="dim"><i class="dot" style="background:#3B78A0"></i><div><span>點開朋友傳回來的連結，他的那塊就會拼進你的年度拼圖。</span></div></div>'+
+    '<div class="dim"><i class="dot" style="background:#A7BF7C"></i><div><span>3 塊都到齊，你們 4 個人的拼圖就完成了。點朋友的那塊，可以看你們的配對。</span></div></div>'+
+    '</div><p class="note" style="margin-top:8px">朋友沒有傳回的話，你這邊看不到他那一塊，可以提醒他一下。</p></div>';
+}
+function howToJoin(n){
+  return '<div class="box"><h3>怎麼玩（約 2 分鐘）</h3><div class="dims">'+
+    '<div class="dim"><i class="dot" style="background:#F8BC52"></i><div><span>做完 8 題，看見你在友情裡的樣子。</span></div></div>'+
+    '<div class="dim"><i class="dot" style="background:#DD8F88"></i><div><span>按「完成我們的友誼拼圖」，看你和 '+esc(n)+' 的專屬拼圖。</span></div></div>'+
+    '<div class="dim"><i class="dot" style="background:#3B78A0"></i><div><span>拼圖會自動跳出分享視窗，傳回給 '+esc(n)+'，他的年度拼圖就會多一塊你 💛</span></div></div>'+
+    '</div></div>';
+}
 
 /* =========================================================
    工具
@@ -336,14 +351,18 @@ function piecePath(x,y,s,e){
 }
 
 var svgUid=0;
+function labelSVG(x,y,s,label){
+  if(!label) return '';
+  var fs=Math.round(s*.11), lw=Math.max(fs*2.2, Array.from(label).length*fs*.95+fs), ly=y+s*.56;
+  return '<rect x="'+(x+s/2-lw/2)+'" y="'+ly+'" width="'+lw+'" height="'+(fs*1.5)+'" rx="'+(fs*.75)+'" fill="#FBF7F0" opacity=".94"/><text x="'+(x+s/2)+'" y="'+(ly+fs*1.08)+'" text-anchor="middle" font-size="'+fs+'" font-weight="700" fill="#494221" font-family="Noto Serif TC, serif">'+esc(label)+'</text>';
+}
 function pieceSVG(x,y,s,e,role,label,cls){
   var r=ROLES[role], id='c'+(++svgUid), d=piecePath(x,y,s,e);
   var img=r? '<image href="'+IMG_BASE+r.img+'" x="'+(x+s*.22)+'" y="'+(y+s*.10)+'" width="'+(s*.56)+'" height="'+(s*.54)+'" preserveAspectRatio="xMidYMid meet" clip-path="url(#'+id+')"/>' : '';
   var fill=r? r.color : 'none';
   var stroke=r? 'rgba(73,66,33,.55)' : 'rgba(73,66,33,.35)';
   var dash=r? '' : ' stroke-dasharray="6 6"';
-  var fs=Math.round(s*.11), lw=Math.max(fs*2.2, Array.from(label||'').length*fs*.95+fs);
-  var lab=label? '<rect x="'+(x+s/2-lw/2)+'" y="'+(y+s*.62)+'" width="'+lw+'" height="'+(fs*1.5)+'" rx="'+(fs*.75)+'" fill="#FBF7F0" opacity=".92"/><text x="'+(x+s/2)+'" y="'+(y+s*.62+fs*1.08)+'" text-anchor="middle" font-size="'+fs+'" font-weight="700" fill="#494221" font-family="Noto Serif TC, serif">'+esc(label)+'</text>' : '';
+  var lab=labelSVG(x,y,s,label);
   var q=!r? '<text x="'+(x+s/2)+'" y="'+(y+s*.58)+'" text-anchor="middle" font-size="'+Math.round(s*.28)+'" fill="rgba(73,66,33,.35)" font-family="Playfair Display, serif" font-style="italic">?</text>' : '';
   return '<g class="'+(cls||'')+'"><clipPath id="'+id+'"><path d="'+d+'"/></clipPath><path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="2"'+dash+'/>'+img+q+lab+'</g>';
 }
@@ -353,30 +372,37 @@ function pairSVG(a,b,w){
   var s=w*.40, gap=0, y=s*.28, x1=(w-2*s)/2, x2=x1+s+gap;
   var h=s*1.55;
   return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" class="glow">'+
-    pieceSVG(x1,y,s,[0,1,0,0],a.p,a.n,'slide-l')+pieceSVG(x2,y,s,[0,0,0,-1],b.p,b.n,'slide-r')+'</svg>';
+    pieceSVG(x1,y,s,[0,1,0,0],a.p,'','slide-l')+pieceSVG(x2,y,s,[0,0,0,-1],b.p,'','slide-r')+'<g class="pop">'+labelSVG(x1,y,s,a.n)+labelSVG(x2,y,s,b.n)+'</g></svg>';
 }
 // 單塊
 function singleSVG(p,w){
   var s=w*.62, x=(w-s)/2, y=s*.12;
   return '<svg width="'+w+'" height="'+(s*1.3)+'" viewBox="0 0 '+w+' '+(s*1.3)+'" class="pop">'+pieceSVG(x,y,s,[0,1,0,-1],p.p,'','')+'</svg>';
 }
-// 年度大拼圖 3×3，中間是自己
-var GRID_ORDER=[[0,1],[1,2],[2,1],[1,0],[0,0],[0,2],[2,2],[2,0]];
+// 年度拼圖 3×3，中間是自己
+var GN=2; // 2×2：你在左上，朋友依序填右上、左下、右下
+var ME_POS=[0,0], GRID_ORDER=[[0,1],[1,0],[1,1]];
 function gridEdges(seed){
   var h=[],v=[],r,c,k=hashNum(seed||'hs');
-  for(r=0;r<3;r++){h[r]=[];for(c=0;c<2;c++){k=(k*1103515245+12345)&0x7fffffff;h[r][c]=(k>>8)%2?1:-1;}}
-  for(r=0;r<2;r++){v[r]=[];for(c=0;c<3;c++){k=(k*1103515245+12345)&0x7fffffff;v[r][c]=(k>>8)%2?1:-1;}}
-  return function(r,c){ return [r===0?0:-v[r-1][c], c===2?0:h[r][c], r===2?0:v[r][c], c===0?0:-h[r][c-1]]; };
+  for(r=0;r<GN;r++){h[r]=[];for(c=0;c<GN-1;c++){k=(k*1103515245+12345)&0x7fffffff;h[r][c]=(k>>8)%2?1:-1;}}
+  for(r=0;r<GN-1;r++){v[r]=[];for(c=0;c<GN;c++){k=(k*1103515245+12345)&0x7fffffff;v[r][c]=(k>>8)%2?1:-1;}}
+  return function(r,c){ return [r===0?0:-v[r-1][c], c===GN-1?0:h[r][c], r===GN-1?0:v[r][c], c===0?0:-h[r][c-1]]; };
 }
 function grandCells(me,friends){
-  var cells=[[null,null,null],[null,null,null],[null,null,null]];
-  cells[1][1]={p:me.p,n:me.n};
-  friends.slice(0,MAX_PIECES).forEach(function(f,i){ var rc=GRID_ORDER[i]; cells[rc[0]][rc[1]]={p:f.p,n:f.n}; });
+  var cells=[]; for(var r=0;r<GN;r++){cells[r]=[];for(var c=0;c<GN;c++)cells[r][c]=null;}
+  cells[ME_POS[0]][ME_POS[1]]={p:me.p,n:me.n,idx:-1};
+  friends.slice(0,MAX_PIECES).forEach(function(f,i){ var rc=GRID_ORDER[i]; cells[rc[0]][rc[1]]={p:f.p,n:f.n,idx:i}; });
   return cells;
 }
 function grandSVG(me,friends,w){
-  var s=w/3.5, pad=(w-3*s)/2, E=gridEdges(me.i), cells=grandCells(me,friends), out='';
-  for(var r=0;r<3;r++)for(var c=0;c<3;c++){ var cell=cells[r][c]; out+=pieceSVG(pad+c*s,pad+r*s,s,E(r,c),cell?cell.p:null,cell?cell.n:'',cell?'pop':''); }
+  var s=w/(GN+.5), pad=(w-GN*s)/2, E=gridEdges(me.i), cells=grandCells(me,friends), out='', labs='', hits='';
+  for(var r=0;r<GN;r++)for(var c=0;c<GN;c++){
+    var cell=cells[r][c], x=pad+c*s, y=pad+r*s;
+    out+=pieceSVG(x,y,s,E(r,c),cell?cell.p:null,'',cell?'pop':'');
+    if(cell) labs+=labelSVG(x,y,s,cell.n);
+    if(cell && cell.idx>=0) hits+='<rect x="'+x+'" y="'+y+'" width="'+s+'" height="'+s+'" fill="transparent" style="cursor:pointer" onclick="openFriendPair('+cell.idx+')"><title>看我們的配對</title></rect>';
+  }
+  out+='<g class="pop">'+labs+'</g>'+hits;
   return '<svg width="'+w+'" height="'+w+'" viewBox="0 0 '+w+' '+w+'">'+out+'</svg>';
 }
 
@@ -452,10 +478,10 @@ function pageCover(){
     '<p class="sub">A little thank-you to the people who made this year ours.</p>'+
     '<div class="piece-wrap">'+pairSVG({p:'M',n:''},{p:'H',n:''},250)+'</div>'+
     '<p class="center">Human Space 的兩位創辦人，是認識了 20 年的朋友。<br>年末了，想邀請你回頭看看身邊重要的人：<br>先認識你在友情裡的樣子，再和朋友一起拼出你們的拼圖。</p>'+
-    '<p class="note center">8 題｜約 2 分鐘｜不用註冊</p><div class="spacer"></div>';
+    '<p class="note center">8 題｜約 2 分鐘｜不用註冊｜和最親密的 3 位朋友一起拼</p><div class="spacer"></div>';
   if(has){
     html+='<button class="btn" onclick="pageMyResult()">看我的友情角色</button>'+
-          '<button class="btn ghost" onclick="pageGrand()">我的年度大拼圖（'+Math.min(S.pairs.length,MAX_PIECES)+'/'+MAX_PIECES+'）</button>'+
+          '<button class="btn ghost" onclick="pageGrand()">我的年度拼圖（'+Math.min(S.pairs.length,MAX_PIECES)+'/'+MAX_PIECES+'）</button>'+
           '<button class="link" onclick="startFresh()">重新測驗</button>';
   } else {
     html+='<button class="btn" onclick="startFresh()">翻開，開始測驗</button>';
@@ -464,7 +490,7 @@ function pageCover(){
 }
 
 function pageOwnInvite(){
-  show(header()+'<h2 class="title-zh" style="margin-top:24px">這是你自己的邀請連結 🧩</h2><p class="center">把它傳給朋友，他們做完測驗，就會和你拼成一張友誼拼圖。</p><div class="piece-wrap">'+singleSVG(S.me,240)+'</div><div class="spacer"></div><button class="btn" onclick="doInvite()">傳給朋友</button><button class="btn ghost" onclick="pageGrand()">我的年度大拼圖</button>');
+  show(header()+'<h2 class="title-zh" style="margin-top:24px">這是你自己的邀請連結 🧩</h2><div class="piece-wrap">'+singleSVG(S.me,200)+'</div>'+howToHost()+'<div class="spacer"></div><button class="btn" onclick="doInvite()">傳給朋友</button><button class="btn ghost" onclick="pageGrand()">我的年度拼圖</button>');
 }
 
 function pageInviteWelcome(inv){
@@ -474,7 +500,7 @@ function pageInviteWelcome(inv){
     '<p class="sub">Someone saved a piece for you.</p>'+
     '<div class="piece-wrap">'+pairSVG(inv,{p:null,n:''},260)+'</div>'+
     '<p class="center">'+esc(inv.n)+' 是「'+r.zh+'」。<br>做完 8 題友情測驗，補上你的那一塊，<br>完成你們專屬的友誼拼圖。</p>'+
-    '<p class="note center">約 2 分鐘｜不用註冊｜不急，晚點再做也可以</p><div class="spacer"></div>';
+    howToJoin(inv.n)+'<p class="note center">不用註冊｜不急，晚點再做也可以</p><div class="spacer"></div>';
   if(S.me){
     html+='<button class="btn" onclick="usePrevious()">用我上次的結果，直接拼</button><button class="btn ghost" onclick="startFresh(true)">重新做一次測驗</button>';
   } else {
@@ -549,8 +575,8 @@ function pageMyResult(fromQuiz){
     cta='<button class="btn" onclick="completePair()">完成我們的友誼拼圖 🧩</button>';
   } else {
     cta='<button class="btn" onclick="doInvite()">邀請朋友，拼出我們的拼圖 🧩</button>'+
-        '<p class="note center">傳給幾個朋友都可以。每位朋友做完，就會和你拼成一張專屬拼圖。</p>'+
-        '<button class="btn ghost" onclick="pageGrand()">我的年度大拼圖（'+Math.min(S.pairs.length,MAX_PIECES)+'/'+MAX_PIECES+'）</button>'+
+        howToHost()+
+        '<button class="btn ghost" onclick="pageGrand()">我的年度拼圖（'+Math.min(S.pairs.length,MAX_PIECES)+'/'+MAX_PIECES+'）</button>'+
         '<button class="btn soft" onclick="saveImage(\'me\')">存成圖片</button>';
   }
   show(header()+
@@ -570,7 +596,7 @@ function pageMyResult(fromQuiz){
 }
 
 function refs(){
-  return '<details style="margin-top:8px"><summary class="note" style="cursor:pointer">參考資料</summary><p class="note" style="margin-top:6px">Alea, N., & Bluck, S. (2003). Why are you telling me that? A conceptual model of the social function of autobiographical memory. <i>Memory, 11</i>(2).<br>Gable, S. L., Reis, H. T., Impett, E. A., & Asher, E. R. (2004). What do you do when things go right? <i>Journal of Personality and Social Psychology, 87</i>(2).<br>Hall, J. A. (2019). How many hours does it take to make a friend? <i>Journal of Social and Personal Relationships, 36</i>(4).<br>House, J. S. (1981). <i>Work stress and social support.</i> Addison-Wesley.</p></details>';
+  return '<details style="margin-top:8px"><summary class="note" style="cursor:pointer">參考資料</summary><p class="note" style="margin-top:6px">Alea, N., & Bluck, S. (2003). Why are you telling me that? A conceptual model of the social function of autobiographical memory. <i>Memory, 11</i>(2).<br>Gable, S. L., Reis, H. T., Impett, E. A., & Asher, E. R. (2004). What do you do when things go right? <i>Journal of Personality and Social Psychology, 87</i>(2).<br>Hall, J. A. (2019). How many hours does it take to make a friend? <i>Journal of Social and Personal Relationships, 36</i>(4).<br>House, J. S. (1981). <i>Work stress and social support.</i> Addison-Wesley.<br>Zhou, W.-X., Sornette, D., Hill, R. A., & Dunbar, R. I. M. (2005). Discrete hierarchical organization of social group sizes. <i>Proceedings of the Royal Society B, 272</i>(1561).</p></details>';
 }
 
 function doInvite(){
@@ -585,6 +611,7 @@ function completePair(){
   // 朋友這邊也記一筆（之後他發起時，這張也在他的年度拼圖裡）
   addPair(b,a);
   pagePair(a,b,'friend');
+  returnPair(); // 預設直接跳出分享視窗，傳回給發起人（同一次點擊內觸發，手機才允許）
 }
 
 /* 開啟拼圖連結 */
@@ -616,11 +643,12 @@ function pagePair(a,b,mode){
   var ra=ROLES[a.p], rb=ROLES[b.p];
   var btns='';
   if(mode==='friend'){
-    btns='<button class="btn" onclick="returnPair()">把拼圖傳回給 '+esc(a.n)+'</button>'+
+    btns='<div class="qcard" style="background:#fff"><small>Last step</small>記得把拼圖傳回給 '+esc(a.n)+'，他的年度拼圖才會出現你這一塊 💛</div>'+
+         '<button class="btn" onclick="returnPair()">把拼圖傳回給 '+esc(a.n)+'</button>'+
          '<button class="btn soft" onclick="saveImage(\'pair\')">存成圖片</button>'+
          '<button class="btn ghost" onclick="flow.inviter=null;doInvite()">我也想邀請其他朋友</button>';
   } else if(mode==='owner'){
-    btns='<button class="btn" onclick="pageGrand()">看我的年度大拼圖（'+Math.min(S.pairs.length,MAX_PIECES)+'/'+MAX_PIECES+'）</button>'+
+    btns='<button class="btn" onclick="pageGrand()">回到我的年度拼圖（'+Math.min(S.pairs.length,MAX_PIECES)+'/'+MAX_PIECES+'）</button>'+
          '<button class="btn soft" onclick="saveImage(\'pair\')">存成圖片</button>';
   } else {
     btns='<button class="btn" onclick="startFresh()">我也想玩</button><button class="btn soft" onclick="saveImage(\'pair\')">存成圖片</button>';
@@ -640,10 +668,15 @@ function pagePair(a,b,mode){
 
 function returnPair(){
   var a=lastPair.a, b=lastPair.b;
+  toast('選擇 LINE 或 IG，傳回給 '+a.n);
   shareLink(pairUrl(a,b),'我們的友誼拼圖完成了！我們是「'+PAIRS[pairKey(a.p,b.p)].zh+'」🧩 點開看看：','pair_return_share');
 }
 
-/* 年度大拼圖 */
+function openFriendPair(i){ var f=S.pairs[i]; if(!f||!S.me) return; track('grand_piece_open'); pagePair(S.me,f,'owner'); }
+function remindFriends(){
+  shareLink(inviteUrl(S.me),'我還在等你的那塊拼圖 🧩 做完測驗後，記得按「把拼圖傳回給 '+S.me.n+'」，我的年度拼圖才會出現你喔！','remind_share');
+}
+/* 年度拼圖 */
 function pageGrand(){
   var me=S.me; if(!me) return startFresh();
   var fr=S.pairs.slice(0,MAX_PIECES), n=fr.length;
@@ -653,16 +686,17 @@ function pageGrand(){
   var comp = n>0 ? ROLES[top].many.replace('{n}',cnt[top]) : '';
   track('grand_view',{pieces:n});
   show(header()+
-    '<h2 class="title-zh" style="margin-top:16px">'+esc(me.n)+' 的年度大拼圖</h2>'+
-    '<p class="sub">'+n+' / '+MAX_PIECES+' pieces</p>'+
+    '<h2 class="title-zh" style="margin-top:16px">'+esc(me.n)+' 的年度拼圖</h2>'+
+    '<p class="sub">'+(n+1)+' / '+(MAX_PIECES+1)+' pieces</p>'+
     '<div class="piece-wrap">'+grandSVG(me,fr,300)+'</div>'+
-    (n? '<p class="quote" style="font-size:17px">'+line[1]+'</p><p class="center">'+comp+'</p>'
-      : '<p class="center">中間那塊是你。<br>朋友做完測驗、把拼圖傳回來後，點開連結，他的那塊就會出現在這裡。</p>')+
-    '<p class="note center">年度大拼圖存在這支手機的瀏覽器裡。換手機或清除瀏覽紀錄會不見，記得存成圖片。</p>'+
+    (n? '<p class="note center">點一下朋友的拼圖，看你們的配對 👆</p><p class="quote" style="font-size:17px">'+line[1]+'</p><p class="center">'+comp+'</p>'
+      : '<p class="center">左上那塊是你。</p>'+howToHost())+
+    (S.pairs.length>MAX_PIECES? '<p class="note center">你的 4 塊已經拼滿了。之後朋友傳回的拼圖，還是可以從他們的連結打開看。</p>':'')+
+    '<p class="note center">年度拼圖存在這支手機的瀏覽器裡。換手機或清除瀏覽紀錄會不見，記得存成圖片。</p>'+
     '<div class="spacer"></div>'+
-    '<button class="btn" onclick="doInvite()">邀請更多朋友</button>'+
+    (n<MAX_PIECES? '<button class="btn" onclick="doInvite()">邀請朋友（還差 '+(MAX_PIECES-n)+' 塊）</button><button class="btn ghost" onclick="remindFriends()">提醒已經做完、但還沒傳回的朋友</button>' : '')+
     (n? '<button class="btn soft" onclick="saveImage(\'grand\')">存成圖片</button>':'')+
-    '<button class="btn ghost" onclick="pageMyResult()">看我的友情角色</button>'+footerLinks());
+    '<button class="btn ghost" onclick="pageMyResult()">看我的友情角色</button>'+footerLinks()+refs());
 }
 
 /* =========================================================
@@ -676,7 +710,8 @@ function loadImg(src){
 }
 function wrap(ctx,text,x,y,maxW,lh,maxLines){
   var chars=Array.from(text), line='', lines=[];
-  chars.forEach(function(ch){ var t=line+ch; if(ctx.measureText(t).width>maxW && line){ lines.push(line); line=ch; } else line=t; });
+  var noStart='，。、：；！？」』）…';
+  chars.forEach(function(ch){ var t=line+ch; if(ctx.measureText(t).width>maxW && line && noStart.indexOf(ch)<0){ lines.push(line); line=ch; } else line=t; });
   if(line) lines.push(line);
   if(maxLines && lines.length>maxLines){ lines=lines.slice(0,maxLines); lines[maxLines-1]=lines[maxLines-1].slice(0,-1)+'…'; }
   lines.forEach(function(l,i){ ctx.fillText(l,x,y+i*lh); });
@@ -690,8 +725,11 @@ function drawPiece(ctx,x,y,s,e,role,label,imgs,useImg){
   ctx.lineWidth=4; ctx.strokeStyle=r?'rgba(73,66,33,.55)':'rgba(73,66,33,.3)';
   if(!r) ctx.setLineDash([12,12]);
   ctx.stroke(p); ctx.setLineDash([]);
-  if(label){ var fs=Math.round(s*.11); ctx.font='700 '+fs+'px "Noto Serif TC", serif'; var lw=Math.max(fs*2.2,ctx.measureText(label).width+fs); ctx.fillStyle='rgba(251,247,240,.92)'; var rx=x+s/2-lw/2, ry=y+s*.62, rh=fs*1.5; ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(rx,ry,lw,rh,rh/2); else ctx.rect(rx,ry,lw,rh); ctx.fill(); ctx.fillStyle='#494221'; ctx.textAlign='center'; ctx.fillText(label,x+s/2,ry+fs*1.08); }
   ctx.restore();
+  if(label) drawLabel(ctx,x,y,s,label);
+}
+function drawLabel(ctx,x,y,s,label){
+  ctx.save(); var fs=Math.round(s*.11); ctx.font='700 '+fs+'px "Noto Serif TC", serif'; var lw=Math.max(fs*2.2,ctx.measureText(label).width+fs); ctx.fillStyle='rgba(251,247,240,.94)'; var rx=x+s/2-lw/2, ry=y+s*.56, rh=fs*1.5; ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(rx,ry,lw,rh,rh/2); else ctx.rect(rx,ry,lw,rh); ctx.fill(); ctx.fillStyle='#494221'; ctx.textAlign='center'; ctx.fillText(label,x+s/2,ry+fs*1.08); ctx.restore();
 }
 function cardBase(ctx,W,H,logo){
   ctx.fillStyle='#F6EFE4'; ctx.fillRect(0,0,W,H);
@@ -725,8 +763,9 @@ function renderCard(kind,useImg){
       ctx.fillStyle='#7a7356'; ctx.font='36px "Noto Serif TC", serif'; wrap(ctx,r.thanks[hashNum(me.i)%r.thanks.length],W/2,y+40,860,56,2);
     } else if(kind==='pair'){
       var a=lastPair.a,b=lastPair.b,P=PAIRS[pairKey(a.p,b.p)], s=400, x1=(W-2*s)/2;
-      drawPiece(ctx,x1,400,s,[0,1,0,0],a.p,a.n,imgs,useImg);
-      drawPiece(ctx,x1+s,400,s,[0,0,0,-1],b.p,b.n,imgs,useImg);
+      drawPiece(ctx,x1,400,s,[0,1,0,0],a.p,'',imgs,useImg);
+      drawPiece(ctx,x1+s,400,s,[0,0,0,-1],b.p,'',imgs,useImg);
+      drawLabel(ctx,x1,400,s,a.n); drawLabel(ctx,x1+s,400,s,b.n);
       ctx.fillStyle='#494221'; ctx.font='700 88px "Noto Serif TC", serif'; ctx.fillText(P.zh,W/2,1000);
       ctx.fillStyle='#7a7356'; ctx.font='italic 600 46px "Playfair Display", serif'; ctx.fillText(P.en,W/2,1070);
       ctx.fillStyle='#494221'; ctx.font='40px "Noto Serif TC", serif'; var y2=wrap(ctx,P.story,W/2,1170,860,64,4);
@@ -734,12 +773,13 @@ function renderCard(kind,useImg){
       ctx.fillStyle='#7a7356'; ctx.font='italic 30px "Playfair Display", serif'; ctx.fillText('A question for the two of you',W/2,y2+90);
       ctx.fillStyle='#494221'; ctx.font='600 38px "Noto Serif TC", serif'; wrap(ctx,P.card,W/2,y2+150,760,56,2);
     } else {
-      var me2=S.me, fr=S.pairs.slice(0,MAX_PIECES), E=gridEdges(me2.i), cells=grandCells(me2,fr), gs=270, pad=(W-3*gs)/2;
-      ctx.fillStyle='#494221'; ctx.font='700 58px "Noto Serif TC", serif'; ctx.fillText(me2.n+' 的年度大拼圖',W/2,370);
-      for(var r2=0;r2<3;r2++)for(var c2=0;c2<3;c2++){ var cell=cells[r2][c2]; drawPiece(ctx,pad+c2*gs,450+r2*gs,gs,E(r2,c2),cell?cell.p:null,cell?cell.n:'',imgs,useImg); }
+      var me2=S.me, fr=S.pairs.slice(0,MAX_PIECES), E=gridEdges(me2.i), cells=grandCells(me2,fr), gs=370, pad=(W-GN*gs)/2;
+      ctx.fillStyle='#494221'; ctx.font='700 58px "Noto Serif TC", serif'; ctx.fillText(me2.n+' 的年度拼圖',W/2,370);
+      for(var r2=0;r2<GN;r2++)for(var c2=0;c2<GN;c2++){ var cell=cells[r2][c2]; drawPiece(ctx,pad+c2*gs,470+r2*gs,gs,E(r2,c2),cell?cell.p:null,'',imgs,useImg); }
+      for(var r3=0;r3<GN;r3++)for(var c3=0;c3<GN;c3++){ var cl=cells[r3][c3]; if(cl) drawLabel(ctx,pad+c3*gs,470+r3*gs,gs,cl.n); }
       var n=fr.length, line=GRAND_LINES.filter(function(g){return n>=g[0];}).pop();
-      ctx.fillStyle='#494221'; ctx.font='600 48px "Noto Serif TC", serif'; wrap(ctx,line?line[1]:'',W/2,1360,860,72,2);
-      ctx.fillStyle='#7a7356'; ctx.font='36px "Noto Serif TC", serif'; ctx.fillText(n+' 位朋友，一起拼成了我的這一年',W/2,1540);
+      ctx.fillStyle='#494221'; ctx.font='600 44px "Noto Serif TC", serif'; var gy=wrap(ctx,line?line[1]:'',W/2,1350,860,66,4);
+      ctx.fillStyle='#7a7356'; ctx.font='36px "Noto Serif TC", serif'; ctx.textAlign='center'; ctx.fillText(n+' / '+MAX_PIECES+' 位最親密的朋友，一起拼成了我的這一年',W/2,gy+50);
     }
     cardFooter(ctx,W,H);
     return cv.toDataURL('image/png'); // 圖片跨網域被擋時會丟錯，交給外層改用無圖版本
