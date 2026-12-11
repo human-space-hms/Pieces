@@ -35,13 +35,23 @@ button{font-family:inherit;color:inherit}
 .page.out{transform:rotateY(-105deg);opacity:0;pointer-events:none}
 .page.in-start{transform:rotateY(12deg);opacity:0}
 .scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 26px 14px 34px;display:flex;flex-direction:column}
-.logo{display:block;height:15px;margin:0 auto 6px;object-fit:contain}
-.hero-title{font-family:var(--display);font-weight:700;font-size:31px;line-height:1.15;letter-spacing:.05em;text-align:center;margin:14px 0 10px}
-.hero-sub{font-size:15px;font-weight:600;text-align:center;line-height:1.7;color:var(--ink-soft);margin:0 0 4px}
+.logo{display:block;height:18px;margin:0 auto 6px;object-fit:contain}
+.hero-title{font-family:var(--display);font-weight:700;font-size:26px;line-height:1.15;letter-spacing:.05em;text-align:center;margin:10px 0 8px}
+.hero-sub{font-size:18px;font-weight:600;text-align:center;line-height:1.6;color:var(--ink-soft);margin:0}
 .ln{display:inline-block}
 .deco{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .deco svg{position:absolute;fill:none;stroke:var(--ink);stroke-width:1.6;opacity:.09}
-.art.big svg{max-width:100%;height:auto}
+.art.big{margin:8px 0 10px}
+.art.big svg{width:auto;height:auto;max-width:100%;max-height:max(150px,calc(100dvh - 530px))}
+.cover-lead{margin:0 0 6px}
+.cover-txt{font-size:14px;line-height:1.7;margin:0 0 6px}
+.cover-note{margin:0}
+@media (max-height:700px){.cover-txt{display:none}}
+.ip{position:relative;display:flex;justify-content:center;align-items:flex-end;gap:4px;margin:16px 0 4px}
+.ip img{height:200px;width:auto;position:relative;z-index:1}
+.ip.two img{height:180px}
+.ip::after{content:"";position:absolute;left:50%;bottom:-2px;width:150px;height:16px;margin-left:-75px;border-radius:50%;background:rgba(60,40,20,.14)}
+.ip.two::after{width:230px;margin-left:-115px}
 .kicker{font-family:var(--display);font-style:italic;font-size:12px;letter-spacing:.12em;text-align:center;color:var(--ink-soft);margin:0}
 .folio{text-align:center;font-family:var(--display);font-style:italic;font-size:12px;color:var(--ink-soft);padding:6px 0 10px;flex:none}
 .lang{position:absolute;top:12px;right:14px;z-index:20;border:1px solid rgba(73,66,33,.35);background:rgba(251,247,240,.9);border-radius:999px;font-size:12px;font-weight:600;padding:5px 11px;cursor:pointer;letter-spacing:.04em}
@@ -587,6 +597,8 @@ function coverDeco(){
   var P=[[-4,6,64,-18,[1,-1,1,0]],[78,3,56,14,[-1,1,0,1]],[-6,40,52,10,[0,1,-1,1]],[84,46,60,-12,[1,0,1,-1]],[-3,78,58,22,[-1,1,1,0]],[80,82,54,-20,[1,-1,0,1]],[40,-3,46,8,[0,1,-1,-1]],[44,92,48,-6,[1,0,1,-1]]];
   return '<div class="deco" aria-hidden="true">'+P.map(function(q){ var w=q[2]*1.6; return '<svg style="left:'+q[0]+'%;top:'+q[1]+'%;width:'+w+'px;height:'+w+'px;transform:rotate('+q[3]+'deg)" viewBox="0 0 '+w+' '+w+'"><path d="'+piecePath(q[2]*.3,q[2]*.3,q[2],q[4])+'"/></svg>'; }).join('')+'</div>';
 }
+// 只放 IP 人物（站姿），不放拼圖底
+function ipImgs(roles,cls){ artFn=null; return '<div class="ip '+cls+'">'+roles.map(function(r){ return '<img src="'+charSrc(r,0)+'" alt="'+esc(L(ROLES[r].name))+'">'; }).join('')+'</div>'; }
 function header(){ return '<img class="logo" src="'+LOGO+'" alt="Human Space" onerror="this.style.display=\'none\'"><p class="kicker">THE LITTLE PIECES OF US</p>'; }
 function footerLinks(){ return '<div class="row-links"><a href="'+LINKS.ig+'" target="_blank" rel="noopener">'+t('追蹤 Human Space','Follow Human Space')+'</a><a href="'+LINKS.library+'" target="_blank" rel="noopener">'+t('更多測驗','More quizzes')+'</a><a href="'+LINKS.support+'" target="_blank" rel="noopener">'+t('支持我們','Support us')+'</a></div>'; }
 function disclaimer(){ return '<p class="note center" style="margin-top:12px">'+t('這是一個心理學啟發的趣味活動，不是心理測驗或診斷工具。','A light activity inspired by psychology — not a psychological test or diagnosis.')+'</p>'; }
@@ -641,9 +653,9 @@ function pageCover(){
     '<h1 class="hero-title">THE LITTLE<br>PIECES OF US</h1>'+
     '<p class="hero-sub">'+t('謝謝你<br>成為我的拼圖','Thank you<br>for being my puzzle piece')+'</p>'+
     '<div class="piece-wrap art big">'+(artFn=function(){return pairSVG({i:'a',p:'M',n:''},{i:'b',p:'H',n:''},340,0);})()+'</div>'+
-    '<p class="lead">'+t(YEAR+' 年末到來<br>我們邀請你看看身邊重要的人','As '+YEAR+' comes to a close<br>we invite you to look at the people who matter')+'</p>'+
-    '<p class="center">'+t('先認識自己在友情裡的樣子<br>再和朋友一起拼出你們的拼圖','First, discover who you are in friendship<br>Then build your puzzle together')+'</p>'+
-    '<p class="note center">'+t('8 題｜約 2 分鐘｜不用註冊｜和最親密的 3 位朋友一起拼','8 questions · about 2 minutes · no sign-up · with your 3 closest friends')+'</p><div class="spacer"></div>';
+    '<p class="lead cover-lead">'+t(YEAR+' 年末到來<br>我們邀請你看看身邊重要的人','As '+YEAR+' comes to a close<br>we invite you to look at the people who matter')+'</p>'+
+    '<p class="center cover-txt">'+t('先認識自己在友情裡的樣子<br>再和朋友一起拼出你們的拼圖','First, discover who you are in friendship<br>Then build your puzzle together')+'</p>'+
+    '<p class="note center cover-note">'+t('8 題｜約 2 分鐘｜不用註冊｜和最親密的 3 位朋友一起拼','8 questions · about 2 minutes · no sign-up · with your 3 closest friends')+'</p><div class="spacer"></div>';
   if(has){
     html+='<button class="btn" onclick="pageMyResult()">'+t('我的友情角色','My friendship role')+'</button>'+
           '<button class="btn ghost" onclick="pageGrand()">'+t('我的年度拼圖','My puzzle of the year')+'（'+countTxt()+'）</button>'+
@@ -752,7 +764,7 @@ function pageMyResult(){
   }
   show(header()+
     '<p class="center" style="margin:14px 0 0"><span class="badge">'+t(esc(me.n)+' 的友情角色',esc(me.n)+'’s friendship role')+'</span></p>'+
-    '<div class="piece-wrap art">'+(artFn=function(){return singleSVG(me,240);})()+'</div>'+
+    ipImgs([me.p],'')+
     '<h2 class="role-name">'+L(r.name)+'</h2>'+
     '<p class="tagline">「'+L(r.tag)+'」</p>'+
     '<div class="box"><p>'+L(r.desc)+'</p></div>'+
@@ -842,9 +854,9 @@ function nextLink(){ return '<button class="link" onclick="pageSupport()">'+t('�
 function pageSupport(){
   view(pageSupport,arguments);
   track('support_page_view');
-  show(header()+
-    '<h2 class="title lg" style="margin-top:40px">'+t('喜歡我們的內容嗎？','Enjoying what we make?')+'</h2>'+
-    '<div class="piece-wrap art">'+(artFn=function(){return pairSVG({i:'s1',p:'E',n:''},{i:'s2',p:'A',n:''},220,null);})()+'</div>'+
+  show(coverDeco()+header()+
+    '<h2 class="title lg" style="margin-top:28px">'+t('喜歡我們的內容嗎？','Enjoying what we make?')+'</h2>'+
+    ipImgs(['E','A'],'two')+
     '<p class="center">'+lines(t('我們的測驗、文章、影音全部都免費體驗\n每一塊拼圖的背後\n都是我們和AI工具一起慢慢做出來的\n如果你願意，希望您支持我們\n成為我們的一塊拼圖！','Our quizzes, articles and videos are all free to enjoy\nBehind every piece\nis the two of us, slowly making it with AI tools\nIf you’re willing, we’d love your support\nCome be a piece of our puzzle!'))+'</p>'+
     '<div class="spacer"></div>'+
     '<a class="btn" href="'+LINKS.support+'" target="_blank" rel="noopener" onclick="track(\'support_click\',{location:\'pieces_end\'})">'+t('支持贊助｜擴大我們的拼圖','Support us | Grow our puzzle')+'</a>'+
