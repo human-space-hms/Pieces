@@ -35,7 +35,13 @@ button{font-family:inherit;color:inherit}
 .page.out{transform:rotateY(-105deg);opacity:0;pointer-events:none}
 .page.in-start{transform:rotateY(12deg);opacity:0}
 .scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 26px 14px 34px;display:flex;flex-direction:column}
-.logo{display:block;height:29px;margin:0 auto 6px;object-fit:contain}
+.logo{display:block;height:15px;margin:0 auto 6px;object-fit:contain}
+.hero-title{font-family:var(--display);font-weight:700;font-size:31px;line-height:1.15;letter-spacing:.05em;text-align:center;margin:14px 0 10px}
+.hero-sub{font-size:15px;font-weight:600;text-align:center;line-height:1.7;color:var(--ink-soft);margin:0 0 4px}
+.ln{display:inline-block}
+.deco{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.deco svg{position:absolute;fill:none;stroke:var(--ink);stroke-width:1.6;opacity:.09}
+.art.big svg{max-width:100%;height:auto}
 .kicker{font-family:var(--display);font-style:italic;font-size:12px;letter-spacing:.12em;text-align:center;color:var(--ink-soft);margin:0}
 .folio{text-align:center;font-family:var(--display);font-style:italic;font-size:12px;color:var(--ink-soft);padding:6px 0 10px;flex:none}
 .lang{position:absolute;top:12px;right:14px;z-index:20;border:1px solid rgba(73,66,33,.35);background:rgba(251,247,240,.9);border-radius:999px;font-size:12px;font-weight:600;padding:5px 11px;cursor:pointer;letter-spacing:.04em}
@@ -240,7 +246,7 @@ var ROLES = {
             en:'Research on autobiographical memory suggests that recalling shared experiences together brings people closer (Alea & Bluck, 2003). Every memory you keep quietly holds your friendships together.'},
      vow:{zh:'我替我們記得每一個好日子。',en:'I’ll remember every good day for us.'},
      thanks:[{zh:'謝謝你，讓我今年的相簿多了好多頁。',en:'Thank you for adding so many pages to my album this year.'},{zh:'謝謝你出現在我今年最喜歡的那些回憶裡。',en:'Thank you for being in my favourite memories of this year.'}],
-     many:{zh:'你身邊有 {n} 位記憶收藏家，你的故事被好好記得了。',en:'You have {n} Memory Keeper(s) around you — your story is well remembered.'}},
+     many:{zh:'你身邊有{n}位記憶收藏家，\n你的故事一直被好好記得！',en:'You have {n} Memory Keeper(s) by your side,\nso your story is always remembered!'}},
   H:{color:'#DD8F88', name:{zh:'情緒接球手',en:'The Heart Catcher'},
      tag:{zh:'你接得住別人的心事。',en:'You catch what others carry in their hearts.'},
      desc:{zh:'朋友最狼狽的時候，第一個想到的常常是你。你不急著給答案，而是先把對方的情緒接住。在你身邊，大家可以不用假裝自己很好。',
@@ -251,7 +257,7 @@ var ROLES = {
             en:'Psychologists call listening, empathy and presence “emotional support” — one of the kinds of support people need most under stress (House, 1981).'},
      vow:{zh:'你可以在我這裡，好好地不好。',en:'With me, you’re allowed to not be okay.'},
      thanks:[{zh:'謝謝你今年願意把心事交給我。',en:'Thank you for trusting me with your heart this year.'},{zh:'謝謝你，讓我知道說出真心話是安全的。',en:'Thank you for showing me it’s safe to say what I really feel.'}],
-     many:{zh:'你身邊有 {n} 位情緒接球手，你的心事一直有人接住。',en:'You have {n} Heart Catcher(s) around you — your feelings are always caught.'}},
+     many:{zh:'你身邊有{n}位情緒接球手，\n你的心事一直有人接住！',en:'You have {n} Heart Catcher(s) by your side,\nso your feelings are always caught!'}},
   A:{color:'#3B78A0', name:{zh:'行動應援派',en:'The Action Ally'},
      tag:{zh:'你的在乎，會直接出現在門口。',en:'Your care shows up at the door.'},
      desc:{zh:'朋友搬家、生病、需要人壯膽的時候，你總是第一個到。你用行動表達關心，也最常把「改天約」變成真的見面。有你在，事情就會開始動起來。',
@@ -262,7 +268,7 @@ var ROLES = {
             en:'Practical help is called “instrumental support” in psychology (House, 1981). Research also estimates it takes over 200 hours together to become close friends (Hall, 2019) — and you’re the one who makes those hours happen.'},
      vow:{zh:'需要我的時候，我就在。',en:'When you need me, I’m there.'},
      thanks:[{zh:'謝謝你今年陪我把好多「改天」變成「今天」。',en:'Thank you for turning so many “some day”s into “today” this year.'},{zh:'謝謝你，每次都說到就到地陪著我。',en:'Thank you for always showing up for me.'}],
-     many:{zh:'你身邊有 {n} 位行動應援派，你需要時總有人出現。',en:'You have {n} Action Ally(s) around you — someone always shows up when you need them.'}},
+     many:{zh:'你身邊有{n}位行動應援派，\n你需要時總有人出現！',en:'You have {n} Action Ally(s) by your side,\nso someone always shows up when you need them!'}},
   E:{color:'#A7BF7C', name:{zh:'自在連線者',en:'The Easy Connector'},
      tag:{zh:'和你在一起，不用很努力。',en:'Being with you takes no effort.'},
      desc:{zh:'你們可以很久不聯絡，一見面卻像昨天才分開。你讓友情沒有壓力，一個梗、一張迷因就能接上線。在你身邊，大家都能做最自在的自己。',
@@ -273,7 +279,7 @@ var ROLES = {
             en:'Research shows that responding enthusiastically when a friend shares good news — rather than brushing past it — brings people closer (Gable et al., 2004). Your lightness and humour are why people want to share with you.'},
      vow:{zh:'不管多久沒見，我們都還是我們。',en:'No matter how long it’s been, we’re still us.'},
      thanks:[{zh:'謝謝你今年讓我笑得那麼多。',en:'Thank you for making me laugh so much this year.'},{zh:'謝謝你，讓我在你面前可以很放鬆。',en:'Thank you for letting me be so relaxed around you.'}],
-     many:{zh:'你身邊有 {n} 位自在連線者，你的生活一直有人陪你笑。',en:'You have {n} Easy Connector(s) around you — someone is always there to laugh with you.'}}
+     many:{zh:'你身邊有{n}位自在連線者，\n你的生活一直有人陪你笑！',en:'You have {n} Easy Connector(s) by your side,\nso someone is always there to laugh with you!'}}
 };
 
 var DIMS = [
@@ -358,9 +364,9 @@ var PAIRS = {
 };
 
 var GRAND_LINES = [
-  [1,{zh:'第一塊拼圖到了。你的這一年，開始有形狀了。',en:'The first piece has arrived. Your year is starting to take shape.'}],
-  [2,{zh:'只差一塊，你的拼圖就完整了。',en:'Just one more piece and your puzzle is complete.'}],
-  [3,{zh:'心理學研究發現，一個人最親密的圈子大約只有 5 個人。今年，這 3 塊拼圖都在離你最近的地方。謝謝你們，成為我這一年的拼圖。',en:'Research suggests our closest circle holds only about five people. This year, these three pieces are right beside you. Thank you for being part of my year.'}]
+  [1,{zh:'第一塊拼圖來了！\n你的這一年開始有了形狀。',en:'Your first piece is here!\nYour year is starting to take shape.'}],
+  [2,{zh:'只差一塊，\n你的拼圖就完整了。',en:'Just one more piece,\nand your puzzle is complete.'}],
+  [3,{zh:'心理學研究發現，\n一個人最親密的圈子大約只有 5 個人。\n今年，\n這 3 塊拼圖都在離你最近的地方。\n謝謝你們，\n成為我這一年的拼圖。',en:'Research suggests\nour closest circle holds only about five people.\nThis year,\nthese three pieces are right beside you.\nThank you\nfor being part of my year.'}]
 ];
 
 function howToHost(){
@@ -574,6 +580,13 @@ function show(html){
   });});
   window.scrollTo(0,0);
 }
+// 遇到標點才換行：文案裡的 \n 換成換行，每一行不在句中斷開
+function lines(s){ return String(s).split('\n').map(function(x){return '<span class="ln">'+x+'</span>';}).join('<br>'); }
+// 首頁四周的拼圖浮水印
+function coverDeco(){
+  var P=[[-4,6,64,-18,[1,-1,1,0]],[78,3,56,14,[-1,1,0,1]],[-6,40,52,10,[0,1,-1,1]],[84,46,60,-12,[1,0,1,-1]],[-3,78,58,22,[-1,1,1,0]],[80,82,54,-20,[1,-1,0,1]],[40,-3,46,8,[0,1,-1,-1]],[44,92,48,-6,[1,0,1,-1]]];
+  return '<div class="deco" aria-hidden="true">'+P.map(function(q){ var w=q[2]*1.6; return '<svg style="left:'+q[0]+'%;top:'+q[1]+'%;width:'+w+'px;height:'+w+'px;transform:rotate('+q[3]+'deg)" viewBox="0 0 '+w+' '+w+'"><path d="'+piecePath(q[2]*.3,q[2]*.3,q[2],q[4])+'"/></svg>'; }).join('')+'</div>';
+}
 function header(){ return '<img class="logo" src="'+LOGO+'" alt="Human Space" onerror="this.style.display=\'none\'"><p class="kicker">THE LITTLE PIECES OF US</p>'; }
 function footerLinks(){ return '<div class="row-links"><a href="'+LINKS.ig+'" target="_blank" rel="noopener">'+t('追蹤 Human Space','Follow Human Space')+'</a><a href="'+LINKS.library+'" target="_blank" rel="noopener">'+t('更多測驗','More quizzes')+'</a><a href="'+LINKS.support+'" target="_blank" rel="noopener">'+t('支持我們','Support us')+'</a></div>'; }
 function disclaimer(){ return '<p class="note center" style="margin-top:12px">'+t('這是一個心理學啟發的趣味活動，不是心理測驗或診斷工具。','A light activity inspired by psychology — not a psychological test or diagnosis.')+'</p>'; }
@@ -624,10 +637,11 @@ function pageBroken(){
 function pageCover(){
   view(pageCover,arguments);
   var has=!!S.me;
-  var html=header()+
-    '<h1 class="title lg" style="margin-top:22px">'+t('謝謝你，成為我這一年的一塊拼圖。','Thank you for being a piece of my year.')+'</h1>'+
-    '<div class="piece-wrap art">'+(artFn=function(){return pairSVG({i:'a',p:'M',n:''},{i:'b',p:'H',n:''},250,0);})()+'</div>'+
-    '<p class="lead">'+t('年末了，Human Space 邀請你轉頭看看身邊重要的人','As the year ends, Human Space invites you to turn to the people who matter')+'</p>'+
+  var html=coverDeco()+'<img class="logo" src="'+LOGO+'" alt="Human Space" onerror="this.style.display=\'none\'">'+
+    '<h1 class="hero-title">THE LITTLE<br>PIECES OF US</h1>'+
+    '<p class="hero-sub">'+t('謝謝你<br>成為我的拼圖','Thank you<br>for being my puzzle piece')+'</p>'+
+    '<div class="piece-wrap art big">'+(artFn=function(){return pairSVG({i:'a',p:'M',n:''},{i:'b',p:'H',n:''},340,0);})()+'</div>'+
+    '<p class="lead">'+t(YEAR+' 年末到來<br>我們邀請你看看身邊重要的人','As '+YEAR+' comes to a close<br>we invite you to look at the people who matter')+'</p>'+
     '<p class="center">'+t('先認識自己在友情裡的樣子<br>再和朋友一起拼出你們的拼圖','First, discover who you are in friendship<br>Then build your puzzle together')+'</p>'+
     '<p class="note center">'+t('8 題｜約 2 分鐘｜不用註冊｜和最親密的 3 位朋友一起拼','8 questions · about 2 minutes · no sign-up · with your 3 closest friends')+'</p><div class="spacer"></div>';
   if(has){
@@ -831,10 +845,10 @@ function pageSupport(){
   show(header()+
     '<h2 class="title lg" style="margin-top:40px">'+t('喜歡我們的內容嗎？','Enjoying what we make?')+'</h2>'+
     '<div class="piece-wrap art">'+(artFn=function(){return pairSVG({i:'s1',p:'E',n:''},{i:'s2',p:'A',n:''},220,null);})()+'</div>'+
-    '<p class="center">'+t('Human Space 的測驗、文章和角色都免費開放。<br>每一塊拼圖背後，都是我們和 AI 工具、插畫一起慢慢做出來的。<br>如果你願意，可以幫我們把這盞燈留著 💡','Human Space’s quizzes, stories and characters are free for everyone.<br>Every piece is made slowly by the two of us, with AI tools and illustration.<br>If you’d like, you can help us keep the light on 💡')+'</p>'+
+    '<p class="center">'+lines(t('我們的測驗、文章、影音全部都免費體驗\n每一塊拼圖的背後\n都是我們和AI工具一起慢慢做出來的\n如果你願意，希望您支持我們\n成為我們的一塊拼圖！','Our quizzes, articles and videos are all free to enjoy\nBehind every piece\nis the two of us, slowly making it with AI tools\nIf you’re willing, we’d love your support\nCome be a piece of our puzzle!'))+'</p>'+
     '<div class="spacer"></div>'+
-    '<a class="btn" href="'+LINKS.support+'" target="_blank" rel="noopener" onclick="track(\'support_click\',{location:\'pieces_end\'})">'+t('我們需要你的支持','We need your support')+'</a>'+
-    '<a class="btn ghost" href="'+LINKS.library+'" target="_blank" rel="noopener" onclick="track(\'library_click\',{location:\'pieces_end\'})">'+t('更深度認識我們','Get to know us')+'</a>'+
+    '<a class="btn" href="'+LINKS.support+'" target="_blank" rel="noopener" onclick="track(\'support_click\',{location:\'pieces_end\'})">'+t('支持贊助｜擴大我們的拼圖','Support us | Grow our puzzle')+'</a>'+
+    '<a class="btn ghost" href="'+LINKS.library+'" target="_blank" rel="noopener" onclick="track(\'library_click\',{location:\'pieces_end\'})">'+t('前往官網｜閱讀我們的世界','Visit our site | Read our world')+'</a>'+
     '<button class="link" onclick="pageSafety()">'+t('翻到下一頁 →','Next page →')+'</button>');
 }
 function pageSafety(){
@@ -867,7 +881,7 @@ function pageGrand(){
     '<h2 class="title" style="margin-top:16px">'+t(esc(me.n)+' 的年度拼圖',esc(me.n)+'’s puzzle of the year')+'</h2>'+
     '<p class="note center" style="margin:0">'+t('已拼上 '+(n+1)+' / '+(MAX_PIECES+1)+' 塊',(n+1)+' of '+(MAX_PIECES+1)+' pieces')+'</p>'+
     '<div class="piece-wrap art">'+(artFn=function(){return grandSVG(S.me,S.pairs.slice(0,MAX_PIECES),300);})()+'</div>'+
-    (n? '<p class="note center">'+t('點一下朋友的拼圖，看你們的配對 👆','Tap a friend’s piece to see your match 👆')+'</p><p class="quote" style="font-size:17px">'+L(line[1])+'</p><p class="center">'+comp+'</p>'
+    (n? '<p class="note center">'+t('點一下朋友的拼圖，看你們的配對 👆','Tap a friend’s piece to see your match 👆')+'</p><p class="quote" style="font-size:17px">'+lines(L(line[1]))+'</p><p class="center">'+lines(comp)+'</p>'
       : '<p class="center">'+t('左上那塊是你。','The top-left piece is you.')+'</p>'+howToHost())+
     '<p class="note center">'+t('年度拼圖存在這支手機的瀏覽器裡<br>換手機或清除瀏覽紀錄會不見，記得存成圖片','Your puzzle is saved in this phone’s browser<br>It will be lost if you switch phones or clear your history — save it as an image')+'</p>'+
     (n<MAX_PIECES? '<p class="note center"><b>'+t('記得提醒朋友做完測驗回傳給你','Remind your friends to send their puzzle back after the quiz')+'</b></p>':'')+
