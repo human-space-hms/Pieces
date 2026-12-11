@@ -36,13 +36,13 @@ button{font-family:inherit;color:inherit}
 .page.in-start{transform:rotateY(12deg);opacity:0}
 .scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 26px 14px 34px;display:flex;flex-direction:column}
 .logo{display:block;height:18px;margin:0 auto 6px;object-fit:contain}
-.hero-title{font-family:var(--display);font-weight:700;font-size:26px;line-height:1.15;letter-spacing:.05em;text-align:center;margin:10px 0 8px}
-.hero-sub{font-size:18px;font-weight:600;text-align:center;line-height:1.6;color:var(--ink-soft);margin:0}
+.hero-title{font-family:var(--display);font-style:italic;font-weight:600;font-size:26px;line-height:1.15;letter-spacing:.05em;text-align:center;margin:10px 0 8px}
+.hero-sub{font-size:20px;font-weight:600;text-align:center;line-height:1.6;color:var(--ink-soft);margin:10px 0 0}
 .ln{display:inline-block}
 .deco{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .deco svg{position:absolute;fill:none;stroke:var(--ink);stroke-width:1.6;opacity:.09}
-.art.big{margin:8px 0 10px}
-.art.big svg{width:auto;height:auto;max-width:100%;max-height:max(150px,calc(100dvh - 530px))}
+.art.big{margin:8px -26px 10px -34px}
+.art.big svg{width:auto;height:auto;max-width:100%;max-height:max(170px,calc(100dvh - 490px))}
 .cover-lead{margin:0 0 6px}
 .cover-txt{font-size:14px;line-height:1.7;margin:0 0 6px}
 .cover-note{margin:0}
@@ -652,7 +652,7 @@ function pageCover(){
   var html=coverDeco()+'<img class="logo" src="'+LOGO+'" alt="Human Space" onerror="this.style.display=\'none\'">'+
     '<h1 class="hero-title">THE LITTLE<br>PIECES OF US</h1>'+
     '<p class="hero-sub">'+t('謝謝你<br>成為我的拼圖','Thank you<br>for being my puzzle piece')+'</p>'+
-    '<div class="piece-wrap art big">'+(artFn=function(){return pairSVG({i:'a',p:'M',n:''},{i:'b',p:'H',n:''},340,0);})()+'</div>'+
+    '<div class="piece-wrap art big">'+(artFn=function(){return pairSVG({i:'a',p:'M',n:''},{i:'b',p:'H',n:''},408,0);})()+'</div>'+
     '<p class="lead cover-lead">'+t(YEAR+' 年末到來<br>我們邀請你看看身邊重要的人','As '+YEAR+' comes to a close<br>we invite you to look at the people who matter')+'</p>'+
     '<p class="center cover-txt">'+t('先認識自己在友情裡的樣子<br>再和朋友一起拼出你們的拼圖','First, discover who you are in friendship<br>Then build your puzzle together')+'</p>'+
     '<p class="note center cover-note">'+t('8 題｜約 2 分鐘｜不用註冊｜和最親密的 3 位朋友一起拼','8 questions · about 2 minutes · no sign-up · with your 3 closest friends')+'</p><div class="spacer"></div>';
