@@ -108,6 +108,7 @@ a.btn{text-align:center;text-decoration:none}
 .bar em{height:8px;border-radius:8px;background:rgba(73,66,33,.1);overflow:hidden;display:block}
 .bar em i{display:block;height:100%;border-radius:8px}
 .quote{font-size:18px;text-align:center;line-height:1.7;margin:6px 0 4px}
+.quote.ending{font-size:18px;font-weight:700;margin:26px 0 8px}
 /* 英文版：內文用 Arimo（官網用字），標題維持原字體；不在句中、字中斷行 */
 html[lang=en] body{font-family:'Arimo',Calibri,Arial,sans-serif}
 html[lang=en] h1,html[lang=en] h2,html[lang=en] h3,html[lang=en] .title,html[lang=en] .role-name{font-family:var(--serif)}
@@ -385,7 +386,8 @@ var PAIRS = {
 var GRAND_LINES = [
   [1,{zh:'第一塊拼圖來了！\n你的這一年開始有了形狀。',en:'Your first piece is here!\nYour year is starting to take shape.'}],
   [2,{zh:'只差一塊，\n你的拼圖就完整了。',en:'Just one more piece,\nand your puzzle is complete.'}],
-  [3,{zh:'根據牛津大學 Dunbar 教授的研究，\n一個人最親密的圈子約僅有 4 人。\n今年的這 3 塊拼圖，\n都在離你最近的地方！\n謝謝你們，\n成為我這一年的拼圖',en:'Research by Oxford professor Robin Dunbar found that our closest circle holds only about four people.\nThis year, these three pieces are right beside you!\nThank you for being part of my year.'}]
+  [3,{zh:'根據牛津大學 Dunbar 教授的研究\n一個人最親密的圈子約僅有 4 人\n今年的這 3 塊拼圖\n都在離你最近的地方',en:'Research by Oxford professor Robin Dunbar found that our closest circle holds only about four people.\nThis year, these three pieces are right beside you!'},
+      {zh:'謝謝你們\n完整了我的年度拼圖',en:'Thank you\nfor completing my puzzle of the year'}]
 ];
 
 function howToHost(){
@@ -897,12 +899,13 @@ function pageGrand(){
   var cnt={M:0,H:0,A:0,E:0}; fr.forEach(function(f){cnt[f.p]++;});
   var top=ORDER.slice().sort(function(x,y){return cnt[y]-cnt[x];})[0];
   var k1=cnt[top], comp = n>0 ? L(ROLES[top].many).replace('{n}',k1).replace('Ally(s)',k1===1?'Ally':'Allies').replace('(s)',k1===1?'':'s') : '';
+  if(n>=MAX_PIECES && LANG!=='en') comp=comp.replace(/[，。！、]+(?=\n|$)/g,''); // 拼圖完成頁：中文句尾不放標點
   track('grand_view',{pieces:n});
   show(header()+
     '<h2 class="title" style="margin-top:16px">'+t(esc(me.n)+' 的年度拼圖',esc(me.n)+'’s puzzle of the year')+'</h2>'+
     '<p class="note center" style="margin:0">'+t('已拼上 '+(n+1)+' / '+(MAX_PIECES+1)+' 塊',(n+1)+' of '+(MAX_PIECES+1)+' pieces')+'</p>'+
     '<div class="piece-wrap art">'+(artFn=function(){return grandSVG(S.me,S.pairs.slice(0,MAX_PIECES),300);})()+'</div>'+
-    (n? '<p class="note center">'+t('點一下朋友的拼圖，看你們的配對 👆','Tap a friend’s piece to see your match 👆')+'</p><p class="quote" style="font-size:17px">'+lines(L(line[1]))+'</p><p class="center">'+lines(comp)+'</p>'
+    (n? '<p class="note center">'+t('點一下朋友的拼圖，看你們的配對 👆','Tap a friend’s piece to see your match 👆')+'</p><p class="quote" style="font-size:17px">'+lines(L(line[1]))+'</p><p class="center">'+lines(comp)+'</p>'+(line[2]? '<p class="quote ending">'+lines(L(line[2]))+'</p>' : '')
       : '<p class="center">'+t('左上那塊是你。','The top-left piece is you.')+'</p>'+howToHost())+
     '<p class="note center">'+t('年度拼圖存在這支手機的瀏覽器裡<br>換手機或清除瀏覽紀錄會不見，記得存成圖片','Your puzzle is saved in this phone’s browser<br>It will be lost if you switch phones or clear your history — save it as an image')+'</p>'+
     (n<MAX_PIECES? '<p class="note center"><b>'+t('記得提醒朋友做完測驗回傳給你','Remind your friends to send their puzzle back after the quiz')+'</b></p>':'')+
