@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,400;1,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,500;0,700;1,400&family=Noto+Serif+TC:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,400;1,600&display=swap" rel="stylesheet">
 <!-- GA4：共用 Library 的 analytics.js（G-MJ31QW2HV1），下方 track() 會自動送事件 -->
 <script src="/Library/analytics.js" defer></script>
 <style>
@@ -108,6 +108,13 @@ a.btn{text-align:center;text-decoration:none}
 .bar em{height:8px;border-radius:8px;background:rgba(73,66,33,.1);overflow:hidden;display:block}
 .bar em i{display:block;height:100%;border-radius:8px}
 .quote{font-size:18px;text-align:center;line-height:1.7;margin:6px 0 4px}
+/* 英文版：內文用 Arimo（官網用字），標題維持原字體；不在句中、字中斷行 */
+html[lang=en] body{font-family:'Arimo',Calibri,Arial,sans-serif}
+html[lang=en] h1,html[lang=en] h2,html[lang=en] h3,html[lang=en] .title,html[lang=en] .role-name{font-family:var(--serif)}
+html[lang=en] .scroll{word-break:normal;overflow-wrap:normal;hyphens:manual;-webkit-hyphens:manual}
+html[lang=en] p,html[lang=en] .btn{text-wrap:pretty}
+html[lang=en] h1,html[lang=en] h2,html[lang=en] .lead,html[lang=en] .quote,html[lang=en] .note,html[lang=en] .hero-sub{text-wrap:balance}
+html[lang=en] p.en-long{text-align:left;text-wrap:pretty}
 .thanks{font-size:14px;text-align:center;color:var(--ink-soft);margin:0 0 12px}
 .pair-name{font-size:24px;text-align:center;margin:0 0 12px}
 .qcard{border:1.5px dashed var(--ink);border-radius:16px;padding:14px 16px;text-align:center;margin:0 0 12px;background:var(--cream)}
@@ -378,7 +385,7 @@ var PAIRS = {
 var GRAND_LINES = [
   [1,{zh:'第一塊拼圖來了！\n你的這一年開始有了形狀。',en:'Your first piece is here!\nYour year is starting to take shape.'}],
   [2,{zh:'只差一塊，\n你的拼圖就完整了。',en:'Just one more piece,\nand your puzzle is complete.'}],
-  [3,{zh:'心理學研究發現，\n一個人最親密的圈子大約只有 5 個人。\n今年，\n這 3 塊拼圖都在離你最近的地方。\n謝謝你們，\n成為我這一年的拼圖。',en:'Research suggests\nour closest circle holds only about five people.\nThis year,\nthese three pieces are right beside you.\nThank you\nfor being part of my year.'}]
+  [3,{zh:'根據牛津大學 Dunbar 教授的研究，\n一個人最親密的圈子約僅有 4 人。\n今年的這 3 塊拼圖，\n都在離你最近的地方！\n謝謝你們，\n成為我這一年的拼圖',en:'Research by Oxford professor Robin Dunbar found that our closest circle holds only about four people.\nThis year, these three pieces are right beside you!\nThank you for being part of my year.'}]
 ];
 
 function howToHost(){
@@ -585,6 +592,7 @@ function show(html){
   pg.className='page in-start';
   pg.innerHTML='<div class="scroll">'+html+'</div><div class="folio">— '+pageNo+' —</div>';
   book.appendChild(pg);
+  if(LANG==='en') pg.querySelectorAll('.scroll p.center, .scroll p.quote').forEach(function(p){ if(p.textContent.length>150) p.classList.add('en-long'); });
   var prev=current; current=pg;
   requestAnimationFrame(function(){ requestAnimationFrame(function(){
     pg.classList.remove('in-start');
@@ -593,7 +601,7 @@ function show(html){
   window.scrollTo(0,0);
 }
 // 遇到標點才換行：文案裡的 \n 換成換行，每一行不在句中斷開
-function lines(s){ return String(s).split('\n').map(function(x){return '<span class="ln">'+x+'</span>';}).join('<br>'); }
+function lines(s){ s=String(s); if(LANG==='en') return s.replace(/([.!?…])[ \t]*\n/g,'$1<br>').replace(/\n/g,' '); return s.split('\n').map(function(x){return '<span class="ln">'+x+'</span>';}).join('<br>'); }
 // 首頁四周的拼圖浮水印
 function coverDeco(){
   var P=[[-4,6,64,-18,[1,-1,1,0]],[78,3,56,14,[-1,1,0,1]],[-6,40,52,10,[0,1,-1,1]],[84,46,60,-12,[1,0,1,-1]],[-3,78,58,22,[-1,1,1,0]],[80,82,54,-20,[1,-1,0,1]],[40,-3,46,8,[0,1,-1,-1]],[44,92,48,-6,[1,0,1,-1]]];
@@ -653,7 +661,7 @@ function pageCover(){
   var has=!!S.me;
   var html=coverDeco()+'<img class="logo" src="'+LOGO+'" alt="Human Space" onerror="this.style.display=\'none\'">'+
     '<h1 class="hero-title">THE LITTLE<br>PIECES OF US</h1>'+
-    '<p class="hero-sub">'+t('謝謝你<br>成為我的拼圖','Thank you<br>for being my puzzle piece')+'</p>'+
+    '<p class="hero-sub">'+t('謝謝你<br>成為我的拼圖','Thank you for being my puzzle piece')+'</p>'+
     '<div class="piece-wrap art big">'+(artFn=function(){return pairSVG({i:'a',p:'M',n:''},{i:'b',p:'H',n:''},408,0);})()+'</div>'+
     '<p class="lead cover-lead">'+t(YEAR+' 年末到來<br>我們邀請你看看身邊重要的人','As '+YEAR+' comes to a close<br>we invite you to look at the people who matter')+'</p>'+
     '<p class="center cover-txt">'+t('先認識自己在友情裡的樣子<br>再和朋友一起拼出你們的拼圖','First, discover who you are in friendship<br>Then build your puzzle together')+'</p>'+
@@ -859,7 +867,7 @@ function pageSupport(){
   show(coverDeco()+header()+
     '<h2 class="title lg" style="margin-top:28px">'+t('喜歡我們的內容嗎？','Enjoying what we make?')+'</h2>'+
     ipImgs(['E','A'],'two')+
-    '<p class="center">'+lines(t('Library 上的測驗、文章、影音都可以免費體驗\n每一塊拼圖的背後\n都是我們和AI工具一起慢慢做出來的\n如果你願意，希望您支持我們\n成為我們的一塊拼圖！','The quizzes, articles and videos in our Library are free to enjoy\nBehind every piece\nis the two of us, slowly making it with AI tools\nIf you’re willing, we’d love your support\nCome be a piece of our puzzle!'))+'</p>'+
+    '<p class="center">'+lines(t('Library 上的測驗、文章、影音都可以免費體驗\n每一塊拼圖的背後\n都是我們和AI工具一起慢慢做出來的\n如果你願意，希望您支持我們\n成為我們的一塊拼圖！','The quizzes, articles and videos in our Library are free to enjoy.\nBehind every piece is the two of us, slowly making it with AI tools.\nIf you’re willing, we’d love your support.\nCome be a piece of our puzzle!'))+'</p>'+
     '<div class="spacer"></div>'+
     '<a class="btn" href="'+LINKS.support+'" target="_blank" rel="noopener" onclick="track(\'support_click\',{location:\'pieces_end\'})">'+t('支持贊助｜擴大我們的拼圖','Support us | Grow our puzzle')+'</a>'+
     '<a class="btn ghost" href="'+LINKS.library+'" target="_blank" rel="noopener" onclick="track(\'library_click\',{location:\'pieces_end\'})">'+t('前往官網｜閱讀我們的世界','Visit our site | Read our world')+'</a>'+
