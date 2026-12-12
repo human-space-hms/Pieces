@@ -138,6 +138,7 @@ html[lang=en] p.en-long{text-align:left;text-wrap:pretty}
 .modal img{max-width:min(86vw,380px);max-height:72dvh;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.4);-webkit-touch-callout:default}
 .modal p{color:#fff;font-size:14px;margin:12px 0 6px;text-align:center}
 .modal .btn{max-width:300px}
+.btn.line{background:#06C755;border-color:#06C755;color:#fff}
 .toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:all .3s;z-index:60;pointer-events:none;white-space:nowrap}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .copybox{width:100%;max-width:320px;font-size:13px;padding:10px;border-radius:10px;border:0;margin:6px 0}
@@ -155,7 +156,9 @@ html[lang=en] p.en-long{text-align:left;text-wrap:pretty}
 <div class="modal" id="linkModal">
   <p id="copyTip"></p>
   <textarea class="copybox" id="copyArea" rows="4" readonly></textarea>
+  <a class="btn line" id="lineBtn" href="#" target="_blank" rel="noopener"></a>
   <button class="btn soft" id="copyBtn" onclick="copyFromBox()"></button>
+  <p id="appTip" style="font-size:12px;opacity:.85;display:none"></p>
   <button class="btn ghost" id="closeLink" style="color:#fff;border-color:#fff" onclick="closeModal('linkModal')"></button>
 </div>
 <div class="toast" id="toast"></div>
@@ -249,6 +252,8 @@ function applyChrome(){
   document.getElementById('dlBtn').textContent = t('下載圖片','Download image');
   document.getElementById('copyTip').textContent = t('複製下面的連結，傳給朋友','Copy the link below and send it to your friend');
   document.getElementById('copyBtn').textContent = t('複製連結','Copy link');
+  document.getElementById('lineBtn').textContent = t('傳到 LINE','Send on LINE');
+  document.getElementById('appTip').textContent = t('在 IG、FB 或 LINE 裡打開的話，也可以點右上角「⋯」選「用瀏覽器開啟」，就能直接分享','Opened inside IG, FB or LINE? Tap “⋯” at the top right and choose “Open in browser” to share directly');
 }
 
 /* =========================================================
@@ -449,13 +454,22 @@ function shareLink(url, text, ev){
   }
   fallbackCopy(url,text);
 }
+// 沒有系統分享（多半是安卓的 IG、FB、LINE 內建瀏覽器）：先幫忙複製，再跳出分享面板（LINE／複製）
 function fallbackCopy(url,text){
   var full=text+'\n'+url;
+  showCopy(full);
   if(navigator.clipboard && window.isSecureContext){
-    navigator.clipboard.writeText(full).then(function(){ toast(t('連結已複製，貼給朋友吧','Link copied — paste it to your friend')); }, function(){ showCopy(full); });
-  } else showCopy(full);
+    navigator.clipboard.writeText(full).then(function(){ document.getElementById('copyTip').textContent=t('連結已複製，可以直接貼給朋友，或傳到 LINE','Link copied — paste it to your friend, or send it on LINE'); }, function(){});
+  }
 }
-function showCopy(full){ document.getElementById('copyArea').value=full; document.getElementById('linkModal').classList.add('show'); }
+function inAppBrowser(){ return /Instagram|FBAN|FBAV|FB_IAB|Line\//i.test(navigator.userAgent||''); }
+function showCopy(full){
+  document.getElementById('copyTip').textContent=t('複製下面的連結，傳給朋友','Copy the link below and send it to your friend');
+  document.getElementById('copyArea').value=full;
+  document.getElementById('lineBtn').href='https://line.me/R/share?text='+encodeURIComponent(full);
+  document.getElementById('appTip').style.display=inAppBrowser()?'block':'none';
+  document.getElementById('linkModal').classList.add('show');
+}
 
 /* 插畫預載：載到的才使用，沒有就用色塊 */
 var AV={}, artFn=null, imgCache={};
