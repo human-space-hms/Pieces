@@ -489,7 +489,7 @@ function labelSVG(x,y,s,label){
   var fs=Math.round(s*.11), lw=Math.max(fs*2.2, Array.from(label).length*fs*.95+fs), ly=y+s*.82;
   return '<rect x="'+(x+s/2-lw/2)+'" y="'+ly+'" width="'+lw+'" height="'+(fs*1.5)+'" rx="'+(fs*.75)+'" fill="#FBF7F0" opacity=".94"/><text x="'+(x+s/2)+'" y="'+(ly+fs*1.08)+'" text-anchor="middle" font-size="'+fs+'" font-weight="700" fill="#494221" font-family="Noto Serif TC, serif">'+esc(label)+'</text>';
 }
-function roleMark(role){ return LANG==='en'? ROLES[role].name.en.replace('The ','').charAt(0) : ROLES[role].name.zh.charAt(0); }
+var LOADING_GRAY='#E2DED7'; // 插畫還沒載入時，拼圖統一用灰色，不放字
 // 人物要畫在哪裡：有場景位置就放進那個框（貼底置中），沒有就照舊放在中間
 function charRect(x,y,s,spot,dim){
   var bx,by,bw,bh;
@@ -507,7 +507,7 @@ function cellSVG(x,y,s,e,cell,box,cls){
     out+='<image href="'+ssrc+'" x="'+box.x+'" y="'+box.y+'" width="'+box.w+'" height="'+box.w+'" preserveAspectRatio="xMidYMid slice" clip-path="url(#'+id+')"/>';
     if(!cell) out+='<path d="'+d+'" fill="rgba(40,34,18,.58)"/>';
   } else {
-    out+='<path d="'+d+'" fill="'+(r?r.color:'#EFE6D8')+'"/>';
+    out+='<path d="'+d+'" fill="'+(r?LOADING_GRAY:'#EFE6D8')+'"/>';
   }
   if(cell){
     var csrc=charSrc(cell.p,cell.pose||0,cell.spot);
@@ -517,7 +517,6 @@ function cellSVG(x,y,s,e,cell,box,cls){
       var flip=cell.spot&&cell.spot.f? ' transform="translate('+(2*R.x+R.w)+',0) scale(-1,1)"' : '';
       out+='<g clip-path="url(#'+id+')"><image href="'+csrc+'" x="'+R.x+'" y="'+R.y+'" width="'+R.w+'" height="'+R.h+'" preserveAspectRatio="xMidYMax meet"'+flip+'/></g>';
     }
-    else out+='<circle cx="'+(x+s/2)+'" cy="'+(y+s*.42)+'" r="'+(s*.2)+'" fill="'+(hasScene?r.color:'#FBF7F0')+'" stroke="rgba(73,66,33,.3)" stroke-width="2"/><text x="'+(x+s/2)+'" y="'+(y+s*.49)+'" text-anchor="middle" font-size="'+Math.round(s*.18)+'" font-weight="700" fill="'+(hasScene?'#fff':r.color)+'" font-family="Noto Serif TC, serif">'+roleMark(cell.p)+'</text>';
   } else {
     out+='<text x="'+(x+s/2)+'" y="'+(y+s*.56)+'" text-anchor="middle" font-size="'+Math.round(s*.26)+'" fill="'+(hasScene?'rgba(255,255,255,.65)':'rgba(73,66,33,.3)')+'" font-family="Playfair Display, serif" font-style="italic">?</text>';
   }
@@ -936,18 +935,13 @@ function drawCell(ctx,x,y,s,e,cell,box,imgs){
     ctx.drawImage(sim,box.x+(box.w-iw)/2,box.y+(box.w-ih)/2,iw,ih);
     if(!cell){ ctx.fillStyle='rgba(40,34,18,.58)'; ctx.fill(p); }
     ctx.restore();
-  } else { ctx.fillStyle=r?r.color:'#EFE6D8'; ctx.fill(p); }
+  } else { ctx.fillStyle=r?LOADING_GRAY:'#EFE6D8'; ctx.fill(p); }
   if(cell){
     var cim=imgs[charSrc(cell.p,cell.pose||0,cell.spot)];
     if(cim){ ctx.save(); ctx.clip(p); var R=charRect(x,y,s,cell.spot,{w:cim.width,h:cim.height});
       if(cell.spot){ ctx.fillStyle='rgba(60,40,20,.20)'; ctx.beginPath(); ctx.ellipse(R.x+R.w/2,R.y+R.h-s*.01,R.w*.36,s*.03,0,0,Math.PI*2); ctx.fill(); }
       if(cell.spot&&cell.spot.f){ ctx.translate(2*R.x+R.w,0); ctx.scale(-1,1); }
       ctx.drawImage(cim,R.x,R.y,R.w,R.h); ctx.restore(); }
-    else {
-      ctx.beginPath(); ctx.arc(x+s/2,y+s*.42,s*.2,0,Math.PI*2); ctx.fillStyle=sim?r.color:'#FBF7F0'; ctx.fill();
-      ctx.lineWidth=3; ctx.strokeStyle='rgba(73,66,33,.3)'; ctx.stroke();
-      ctx.fillStyle=sim?'#fff':r.color; ctx.font='700 '+Math.round(s*.18)+'px "Noto Serif TC", serif'; ctx.textAlign='center'; ctx.fillText(roleMark(cell.p),x+s/2,y+s*.49);
-    }
   }
   ctx.lineWidth=4; ctx.strokeStyle=cell?'rgba(73,66,33,.6)':'rgba(73,66,33,.35)';
   if(!cell) ctx.setLineDash([12,12]);
