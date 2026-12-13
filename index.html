@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,500;0,700;1,400&family=Noto+Serif+TC:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,400;1,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,500;0,700;1,400&family=Noto+Serif:wght@400;600;700&family=Noto+Serif+TC:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,400;1,600&display=swap" rel="stylesheet">
 <!-- GA4：共用 Library 的 analytics.js（G-MJ31QW2HV1），下方 track() 會自動送事件 -->
 <script src="/Library/analytics.js" defer></script>
 <style>
@@ -110,7 +110,17 @@ a.btn{text-align:center;text-decoration:none}
 .quote{font-size:18px;text-align:center;line-height:1.7;margin:6px 0 4px}
 .quote.ending{font-size:18px;font-weight:700;margin:26px 0 8px}
 /* 英文版：內文用 Arimo（官網用字），標題維持原字體；不在句中、字中斷行 */
+html[lang=en]{--serif:'Noto Serif',Georgia,'Noto Serif TC',serif} /* 英文標題用西文襯線字，’ 不會被撐開 */
 html[lang=en] body{font-family:'Arimo',Calibri,Arial,sans-serif}
+/* 英文首頁：文字往拼圖集中，一進來就看得到開始按鈕 */
+html[lang=en] .hero-title{margin:6px 0 4px}
+html[lang=en] .hero-sub{font-size:18px;line-height:1.35;margin:4px 0 0}
+html[lang=en] .art.big{margin:2px -26px 4px -34px}
+html[lang=en] .art.big svg{max-height:max(150px,calc(100dvh - 550px))}
+html[lang=en] .cover-lead{font-size:15px;line-height:1.5;margin:0 0 4px}
+html[lang=en] .cover-txt{line-height:1.5;margin:0 0 4px}
+html[lang=en] .cover-note{line-height:1.6}
+.nw{white-space:nowrap}
 html[lang=en] h1,html[lang=en] h2,html[lang=en] h3,html[lang=en] .title,html[lang=en] .role-name{font-family:var(--serif)}
 html[lang=en] .scroll{word-break:normal;overflow-wrap:normal;hyphens:manual;-webkit-hyphens:manual}
 html[lang=en] p,html[lang=en] .btn{text-wrap:pretty}
@@ -599,7 +609,7 @@ function score(ans){
    頁面切換（翻書）
    ========================================================= */
 var pageNo=0, current=null, curView=null;
-function view(fn,args){ curView=function(){ pageNo--; fn.apply(null,args); }; }
+function view(fn,args){ curView=function(){ pageNo--; fn.apply(null,args); }; var lb=document.getElementById('langBtn'); if(lb) lb.style.display=(fn===pageCover||fn===pageInviteWelcome)?'':'none'; } // 語言切換只在首頁出現
 function show(html){
   pageNo++;
   var book=document.getElementById('book');
@@ -680,14 +690,14 @@ function pageCover(){
     '<div class="piece-wrap art big">'+(artFn=function(){return pairSVG({i:'a',p:'M',n:''},{i:'b',p:'H',n:''},408,0);})()+'</div>'+
     '<p class="lead cover-lead">'+t(YEAR+' 年末到來<br>我們邀請你看看身邊重要的人','As '+YEAR+' comes to a close<br>we invite you to look at the people who matter')+'</p>'+
     '<p class="center cover-txt">'+t('先認識自己在友情裡的樣子<br>再和朋友一起拼出你們的拼圖','First, discover who you are in friendship<br>Then build your puzzle together')+'</p>'+
-    '<p class="note center cover-note">'+t('8 題｜約 2 分鐘｜不用註冊｜和最親密的 3 位朋友一起拼','8 questions · about 2 minutes · no sign-up · with your 3 closest friends')+'</p><div class="spacer"></div>';
+    '<p class="note center cover-note">'+t('8 題｜約 2 分鐘｜不用註冊｜和最親密的 3 位朋友一起拼','<span class="nw">8 questions · about 2 minutes · no sign-up</span><br><span class="nw">Share with your 3 closest friends</span>')+'</p><div class="spacer"></div>';
   if(has){
     html+='<button class="btn" onclick="pageMyResult()">'+t('我的友情角色','My friendship role')+'</button>'+
           '<button class="btn ghost" onclick="pageGrand()">'+t('我的年度拼圖','My puzzle of the year')+'（'+countTxt()+'）</button>'+
           '<button class="link" onclick="startFresh()">'+t('重新測驗','Retake the quiz')+'</button>'+
           '<button class="link" style="font-size:12px" onclick="pageReset()">'+t('清除這台裝置的紀錄','Clear this device’s records')+'</button>';
   } else {
-    html+='<button class="btn" onclick="startFresh()">'+t('翻開，開始測驗','Open the book and begin')+'</button>';
+    html+='<button class="btn" onclick="startFresh()">'+t('翻開，開始測驗','Click to Start')+'</button>';
   }
   show(html);
 }
