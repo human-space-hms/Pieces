@@ -438,9 +438,12 @@ function validPerson(p){ return p && typeof p.i==='string' && typeof p.n==='stri
 function cleanName(n){ n=(n||'').replace(/[\u0000-\u001f<>]/g,'').trim(); return Array.from(n).slice(0,8).join(''); }
 
 function baseUrl(){ return location.href.split('#')[0].split('?')[0]; } // 不帶 ?utm_ 參數，朋友的邀請連結才不會被算成 IG 私訊來源
-function slim(p){ return {i:p.i,n:p.n,p:p.p,s:p.s||null,d:p.d}; }
-function inviteUrl(me){ var o=slim(me); o.v=1; o.c=myScene(); return baseUrl()+'#i='+enc(o); }
-function pairUrl(a,b,c){ return baseUrl()+'#p='+enc({v:1,a:slim(a),b:slim(b),c:c}); }
+function slim(p){ var o={i:p.i,n:p.n,p:p.p,s:p.s||null,d:p.d}; if(p.cnt) o.k=ORDER.map(function(r){return p.cnt[r]||0;}); else if(p.k && p.k.length===4) o.k=p.k.slice(0,4); return o; }
+function cntOf(p){ if(p && p.cnt) return p.cnt; if(!p || !p.k || p.k.length!==4) return null; var c={}; ORDER.forEach(function(r,j){ c[r]=Math.max(0,Math.min(99,+p.k[j]||0)); }); return c; }
+var EXT='?openExternalBrowser=1'; // 在 LINE 裡點連結時，一律用手機瀏覽器開，回傳的拼圖才會集中在同一個地方
+function inviteUrl(me){ var o=slim(me); o.v=1; o.c=myScene(); return baseUrl()+EXT+'#i='+enc(o); }
+function pairUrl(a,b,c){ return baseUrl()+EXT+'#p='+enc({v:1,a:slim(a),b:slim(b),c:c}); }
+function moveUrl(){ return baseUrl()+EXT+'#m='+enc({v:1,me:slim(S.me),f:(S.pairs||[]).slice(0,MAX_PIECES).map(slim)}); }
 function pairKey(x,y){ var a=[x,y].sort(function(m,n){return ORDER.indexOf(m)-ORDER.indexOf(n);}); return a.join(''); }
 function sceneOf(hostId,c){ if(typeof c==='number' && c>=0 && c<SCENES.length) return c; return hashNum(hostId||'hs')%SCENES.length; }
 function myScene(){ return S.me? sceneOf(S.me.i) : 0; }
@@ -656,6 +659,11 @@ function route(){
     if(S.me && S.me.i===inv.i) return pageOwnInvite();
     flow.inviter=inv; track('invite_open'); return pageInviteWelcome(inv);
   }
+  if(h.indexOf('#m=')===0){
+    var mv=dec(h.slice(3));
+    if(!mv || !validPerson(mv.me)) return pageBroken();
+    return pageMoveIn(mv);
+  }
   if(h.indexOf('#p=')===0){
     var pr=dec(h.slice(3));
     if(!pr || !validPerson(pr.a) || !validPerson(pr.b)) return pageBroken();
@@ -783,7 +791,7 @@ function usePrevious(){ pageMyResult(); }
 function pageMyResult(){
   view(pageMyResult,arguments);
   var me=S.me; if(!me) return pageCover();
-  var r=ROLES[me.p], sr=me.s?ROLES[me.s]:null, cnt=me.cnt||{M:0,H:0,A:0,E:0};
+  var r=ROLES[me.p], sr=me.s?ROLES[me.s]:null, cnt=me.cnt||{M:0,H:0,A:0,E:0}, hasCnt=!!me.cnt;
   var total=ORDER.reduce(function(a,k){return a+(cnt[k]||0);},0)||1;
   var thanks=L(r.thanks[hashNum(me.i)%r.thanks.length]);
   var dims=DIMS.map(function(d,k){ var c=me.d[k]; return '<div class="dim"><i class="dot" style="background:'+ROLES[c].color+'"></i><div><b>'+L(d.name)+'</b><span>'+L(d.lines[c])+'</span></div></div>'; }).join('');
@@ -804,7 +812,7 @@ function pageMyResult(){
     '<p class="tagline">「'+L(r.tag)+'」</p>'+
     '<div class="box"><p>'+L(r.desc)+'</p></div>'+
     '<div class="box"><h3>'+t('你的四個友情面向','Your four sides of friendship')+'</h3><div class="dims">'+dims+'</div></div>'+
-    '<div class="box"><h3>'+t('你的友情成分','What your friendship is made of')+'</h3><div class="bars">'+bars+'</div>'+(sr?'<p class="note" style="margin-top:8px">'+t('你的另一面是「'+sr.name.zh+'」，這讓你在不同朋友面前，有不一樣的樣子。','Your other side is '+sr.name.en+', which is why you show up a little differently with different friends.')+'</p>':'')+'</div>'+
+    ((hasCnt||sr)?'<div class="box"><h3>'+t('你的友情成分','What your friendship is made of')+'</h3>'+(hasCnt?'<div class="bars">'+bars+'</div>':'')+(sr?'<p class="note" style="margin-top:8px">'+t('你的另一面是「'+sr.name.zh+'」，這讓你在不同朋友面前，有不一樣的樣子。','Your other side is '+sr.name.en+', which is why you show up a little differently with different friends.')+'</p>':'')+'</div>':'')+
     '<div class="box"><h3>'+t('你的超能力','Your superpower')+'</h3><p>'+L(r.strength)+'</p><h3 style="margin-top:10px">'+t('給你的小提醒','A gentle reminder')+'</h3><p>'+L(r.remind)+'</p></div>'+
     '<div class="box"><h3>'+t('心理學小知識','A little psychology')+'</h3><p>'+L(r.psych)+'</p></div>'+
     '<p class="quote">「'+L(r.vow)+'」</p><p class="thanks">'+thanks+'</p>'+
@@ -832,7 +840,55 @@ function pagePairFromLink(a,b){
     if(addPair(me,other)) track('pair_return_open');
     return pagePair(me.i===a.i?a:b, other, 'owner');
   }
-  pagePair(a,b,'viewer',sceneOf(a.i,a.c));
+  pageClaim(a,b);
+}
+
+/* 回傳連結在另一個瀏覽器打開（例如 IG 做測驗、LINE 打開回傳）：問是不是本人 */
+function pageClaim(a,b){
+  view(pageClaim,arguments);
+  show(header()+
+    '<h2 class="title lg" style="margin-top:22px">'+t(esc(b.n)+' 把拼圖傳回來了 🧩',esc(b.n)+' sent your puzzle piece back 🧩')+'</h2>'+
+    '<div class="piece-wrap art">'+(artFn=function(){return pairSVG(a,b,260,sceneOf(a.i,a.c));})()+'</div>'+
+    '<p class="center">'+t('你是 '+esc(a.n)+' 嗎？<br>是的話，這塊會拼進你的年度拼圖。','Are you '+esc(a.n)+'?<br>If so, this piece goes into your puzzle of the year.')+'</p><div class="spacer"></div>'+
+    '<button class="btn" onclick="claimOwner()">'+t('我是 '+esc(a.n)+'，拼進我的年度拼圖','I’m '+esc(a.n)+', add it to my puzzle')+'</button>'+
+    '<button class="btn ghost" onclick="pagePair(lastClaim.a,lastClaim.b,\'viewer\',sceneOf(lastClaim.a.i,lastClaim.a.c))">'+t('我不是，只是看看','I’m not, just looking')+'</button>');
+  lastClaim={a:a,b:b};
+}
+var lastClaim=null;
+function adoptMe(p){ S.me={i:p.i,n:p.n,p:p.p,s:p.s||null,d:p.d,cnt:cntOf(p),t:Date.now()}; }
+function claimOwner(){
+  var a=lastClaim.a, b=lastClaim.b;
+  if(S.me && S.me.i!==a.i){
+    if(!confirm(t('這個瀏覽器裡已經有「'+S.me.n+'」的拼圖紀錄，要換成「'+a.n+'」的嗎？','This browser already has '+S.me.n+'’s puzzle. Replace it with '+a.n+'’s?'))) return;
+    S.pairs=[];
+  }
+  if(!S.me || S.me.i!==a.i) adoptMe(a);
+  S.pairs=S.pairs||[];
+  if(addPair(S.me,b)) track('pair_return_open',{claimed:true});
+  save(S);
+  history.replaceState(null,'',baseUrl());
+  pagePair(a,b,'owner');
+}
+
+/* 搬家連結：把年度拼圖帶到另一個瀏覽器，和這裡的合在一起 */
+function pageMoveIn(mv){
+  var me=mv.me, list=(mv.f||[]).filter(validPerson);
+  if(S.me && S.me.i!==me.i){
+    if(!confirm(t('這個瀏覽器裡已經有「'+S.me.n+'」的拼圖紀錄，要換成「'+me.n+'」的嗎？','This browser already has '+S.me.n+'’s puzzle. Replace it with '+me.n+'’s?'))){ history.replaceState(null,'',baseUrl()); return pageCover(); }
+    S.pairs=[];
+  }
+  if(!S.me || S.me.i!==me.i) adoptMe(me);
+  else if(!S.me.cnt && cntOf(me)) S.me.cnt=cntOf(me);
+  S.pairs=S.pairs||[];
+  list.forEach(function(f){ addPair(S.me,f); });
+  save(S);
+  track('grand_move_in',{pieces:Math.min(S.pairs.length,MAX_PIECES)});
+  history.replaceState(null,'',baseUrl());
+  toast(t('拼圖合併好了','Your puzzle is merged'));
+  pageGrand();
+}
+function doMove(){
+  shareLink(moveUrl(),t('我的年度拼圖（在別的瀏覽器打開這個連結，拼圖會合在一起）','My puzzle of the year (open this link in another browser to merge it)'),'grand_move_share');
 }
 
 function addPair(me,friend){
@@ -932,6 +988,7 @@ function pageGrand(){
     (n? '<p class="note center">'+t('點一下朋友的拼圖，看你們的配對 👆','Tap a friend’s piece to see your match 👆')+'</p><p class="quote" style="font-size:17px">'+lines(L(line[1]))+'</p><p class="center">'+lines(comp)+'</p>'+(line[2]? '<p class="quote ending">'+lines(L(line[2]))+'</p>' : '')
       : '<p class="center">'+t('左上那塊是你。','The top-left piece is you.')+'</p>'+howToHost())+
     '<p class="note center">'+t('年度拼圖存在這支手機的瀏覽器裡<br>換手機或清除瀏覽紀錄會不見，記得存成圖片','Your puzzle is saved in this phone’s browser<br>It will be lost if you switch phones or clear your history — save it as an image')+'</p>'+
+    '<button class="link" style="font-size:13px" onclick="doMove()">'+t('拼圖分散在不同 App？把這裡的拼圖帶過去 →','Puzzle split across apps? Bring this one over →')+'</button>'+
     (n<MAX_PIECES? '<p class="note center"><b>'+t('記得提醒朋友做完測驗回傳給你','Remind your friends to send their puzzle back after the quiz')+'</b></p>':'')+
     '<div class="spacer"></div>'+
     (n<MAX_PIECES? '<button class="btn" onclick="doInvite()">'+t('邀請朋友（還差 '+(MAX_PIECES-n)+' 塊）','Invite friends ('+(MAX_PIECES-n)+' to go)')+'</button>' : '')+
