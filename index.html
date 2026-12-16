@@ -148,6 +148,13 @@ html[lang=en] p.en-long{text-align:left;text-wrap:pretty}
 .modal img{max-width:min(86vw,380px);max-height:72dvh;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.4);-webkit-touch-callout:default}
 .modal p{color:#fff;font-size:14px;margin:12px 0 6px;text-align:center}
 .modal .btn{max-width:300px}
+.tagcard{background:var(--paper);color:var(--ink);border-radius:16px;padding:12px 16px 6px;margin:4px 0 6px;max-width:300px;width:100%;text-align:center}
+.tagcard b{display:block;font-size:15px;line-height:1.5}
+.tagcard span{display:block;font-size:13px;line-height:1.6;color:var(--ink-soft);margin-top:2px}
+.tagcard .btn{padding:10px 14px;font-size:15px;margin:10px auto 6px}
+.cta-card{text-align:center}
+.cta-card p{margin:4px 0 10px}
+.cta-card .btn{margin:6px 0}
 .btn.line{background:#06C755;border-color:#06C755;color:#fff}
 .toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:all .3s;z-index:60;pointer-events:none;white-space:nowrap}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -160,6 +167,7 @@ html[lang=en] p.en-long{text-align:left;text-wrap:pretty}
 <div class="modal" id="imgModal">
   <img id="modalImg" alt="">
   <p id="modalTip"></p>
+  <div class="tagcard" id="tagCard"><b id="tagTitle"></b><span id="tagTxt"></span><button class="btn" id="tagBtn" onclick="copyHandle()"></button></div>
   <a class="btn soft" id="dlBtn" download="human-space-pieces.png" style="text-align:center;text-decoration:none"></a>
   <button class="btn ghost" id="closeImg" style="color:#fff;border-color:#fff" onclick="closeModal('imgModal')"></button>
 </div>
@@ -180,6 +188,7 @@ html[lang=en] p.en-long{text-align:left;text-wrap:pretty}
 var LOGO = 'https://itshumanspace.com/HSP/logo.png';
 var LINKS = {
   ig: 'https://www.instagram.com/humanspace____/',
+  handle: '@humanspace____',
   support: 'https://itshumanspace.com/Library/support-notes.html',
   library: 'https://itshumanspace.com/Library/'
 };
@@ -425,7 +434,10 @@ function load(){ try{ return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; 
 function save(s){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(s)); }catch(e){} }
 var S = load(); S.pairs = S.pairs || [];
 
-function track(name, params){ try{ if(typeof gtag==='function') gtag('event', name, params||{}); }catch(e){} }
+// 頁面一打開就送的事件（invite_open 等）會比 analytics.js（defer）早跑，先排隊，等 gtag 好了再送
+var TQ=[], TQt=null, TQn=0;
+function track(name, params){ try{ if(typeof gtag==='function'){ flushTrack(); gtag('event', name, params||{}); return; } TQ.push([name,params||{}]); if(!TQt) TQt=setInterval(flushTrack,300); }catch(e){} }
+function flushTrack(){ try{ if(typeof gtag!=='function'){ if(++TQn>40){ clearInterval(TQt); TQt=null; } return; } if(TQt){ clearInterval(TQt); TQt=null; } while(TQ.length){ var e=TQ.shift(); gtag('event',e[0],e[1]); } }catch(e){} }
 function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 function rid(){ var c='abcdefghjkmnpqrstuvwxyz23456789',s=''; var a=new Uint8Array(8); try{crypto.getRandomValues(a);}catch(e){for(var i=0;i<8;i++)a[i]=Math.random()*256;} for(var j=0;j<8;j++)s+=c[a[j]%c.length]; return s; }
 function hashNum(str){ str=str||''; var h=0; for(var i=0;i<str.length;i++){ h=(h*31+str.charCodeAt(i))|0; } return Math.abs(h); }
@@ -913,7 +925,8 @@ function pagePair(a,b,mode,sc){
          '<button class="btn" onclick="returnPair()">'+t('把拼圖傳回給 '+esc(a.n),'Send the puzzle back to '+esc(a.n))+'</button>'+
          '<button class="btn soft" onclick="saveImage(\'pair\')">'+t('存成圖片','Save as image')+'</button>'+
          '<button class="btn ghost" onclick="flow.inviter=null;pageGrand()">'+t('邀請朋友，製作我的年度拼圖','Invite friends and make my puzzle of the year')+'</button>'+
-         '<p class="note center">'+t(esc(a.n)+' 已經是你年度拼圖的第一塊了。',esc(a.n)+' is already the first piece of your own puzzle.')+'</p>';
+         '<p class="note center">'+t(esc(a.n)+' 已經是你年度拼圖的第一塊了。',esc(a.n)+' is already the first piece of your own puzzle.')+'</p>'+
+         followCard('friend_pair',t('喜歡這個心理學小測驗嗎？','Enjoyed this little psychology quiz?'),t('Human Space 是寫給大人的童書\n我們用測驗、動畫和文章\n陪你在關係裡理解自己','Human Space is a storybook for grown-ups.\nThrough quizzes, animations and articles,\nwe help you understand yourself in your relationships.'));
   } else if(mode==='owner'){
     btns='<button class="btn" onclick="pageGrand()">'+t('回到我的年度拼圖','Back to my puzzle of the year')+'（'+countTxt()+'）</button>'+
          '<button class="btn soft" onclick="saveImage(\'pair\')">'+t('存成圖片','Save as image')+'</button>';
@@ -970,6 +983,17 @@ function pageSafety(){
     '<button class="link" onclick="history.replaceState(null,\'\',baseUrl());flow.inviter=null;pageCover()">'+t('回到首頁','Back to the start')+'</button>');
 }
 
+/* 年度拼圖集滿：分享到限動＋支持我們 */
+function grandThanks(){
+  return '<button class="btn" onclick="track(\'grand_story_click\');saveImage(\'grand\')">'+t('存成圖片，分享到限動 🧩','Save it and share to your story 🧩')+'</button>'+
+    '<p class="note center" style="margin-top:2px">'+t('發限動時標記 '+LINKS.handle+' 和拼圖裡的朋友','Tag '+LINKS.handle+' and your friends in the puzzle')+'</p>'+
+    '<div class="box cta-card" style="margin-top:14px"><div class="ip two">'+['E','A'].map(function(r){ return '<img src="'+charSrc(r,0)+'" alt="'+esc(L(ROLES[r].name))+'">'; }).join('')+'</div>'+
+      '<h3>'+t('也謝謝你，成為我們的拼圖','Thank you for being part of our puzzle too')+'</h3>'+
+      '<p>'+lines(t('這個心理學小測驗\n是我們兩個人和 AI 工具一起慢慢做出來的\n免費給每一位想念朋友的人\n如果它讓你想起身邊重要的人\n歡迎支持我們，讓下一份拼圖繼續誕生','This little psychology quiz was made slowly by the two of us with AI tools,\nand it’s free for anyone who misses their friends.\nIf it reminded you of the people who matter,\nyour support helps the next puzzle come to life.'))+'</p>'+
+      '<a class="btn" href="'+LINKS.support+'" target="_blank" rel="noopener" onclick="track(\'support_click\',{location:\'grand_complete\'})">'+t('支持贊助｜成為我們的一塊拼圖','Support us | Be a piece of our puzzle')+'</a>'+
+      '<a class="btn ghost" href="'+LINKS.ig+'" target="_blank" rel="noopener" onclick="track(\'ig_click\',{location:\'grand_complete\'})">'+t('追蹤 '+LINKS.handle,'Follow '+LINKS.handle)+'</a>'+
+    '</div>';
+}
 /* 年度拼圖 */
 function pageGrand(){
   view(pageGrand,arguments);
@@ -992,7 +1016,7 @@ function pageGrand(){
     (n<MAX_PIECES? '<p class="note center"><b>'+t('記得提醒朋友做完測驗回傳給你','Remind your friends to send their puzzle back after the quiz')+'</b></p>':'')+
     '<div class="spacer"></div>'+
     (n<MAX_PIECES? '<button class="btn" onclick="doInvite()">'+t('邀請朋友（還差 '+(MAX_PIECES-n)+' 塊）','Invite friends ('+(MAX_PIECES-n)+' to go)')+'</button>' : '')+
-    (n? '<button class="btn soft" onclick="saveImage(\'grand\')">'+t('存成圖片','Save as image')+'</button>':'')+
+    (n>=MAX_PIECES? grandThanks() : (n? '<button class="btn soft" onclick="saveImage(\'grand\')">'+t('存成圖片','Save as image')+'</button>':''))+
     '<button class="btn ghost" onclick="pageMyResult()">'+t('我的友情角色','My friendship role')+'</button>'+nextLink()+footerLinks());
 }
 
@@ -1094,6 +1118,16 @@ function renderCard(kind,useImg){
   });
 }
 
+function copyHandle(){
+  track('tag_copy');
+  var ok=function(){ toast(t('已複製 '+LINKS.handle+'，在限動貼上就能標記','Copied '+LINKS.handle+' — paste it in your story to tag us')); };
+  if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(LINKS.handle).then(ok,function(){ toast(LINKS.handle); }); }
+  else { toast(LINKS.handle); }
+}
+function followCard(where,title,txt){
+  return '<div class="box cta-card"><h3>'+title+'</h3><p>'+lines(txt)+'</p>'+
+    '<a class="btn ghost" href="'+LINKS.ig+'" target="_blank" rel="noopener" onclick="track(\'ig_click\',{location:\''+where+'\'})">'+t('追蹤 '+LINKS.handle,'Follow '+LINKS.handle)+'</a></div>';
+}
 function saveImage(kind){
   track('image_save',{kind:kind});
   toast(t('正在產生圖片…','Creating your image…'));
@@ -1104,6 +1138,9 @@ function saveImage(kind){
       var ios=/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
       dl.style.display= ios? 'none':'block';
       document.getElementById('modalTip').textContent= ios? t('長按圖片，選「加入照片」儲存','Press and hold the image, then choose “Add to Photos”') : t('長按或點「下載圖片」儲存','Press and hold, or tap “Download image”');
+      document.getElementById('tagTitle').textContent=t('發限動時，記得標記 '+LINKS.handle,'Posting to your story? Tag '+LINKS.handle);
+      document.getElementById('tagTxt').textContent=t('也標記拼圖裡的朋友，讓我們一起看見你們的拼圖 🧩','Tag the friends in your puzzle too, so we can all see it 🧩');
+      document.getElementById('tagBtn').textContent=t('複製 '+LINKS.handle,'Copy '+LINKS.handle);
       document.getElementById('imgModal').classList.add('show');
     }).catch(function(){ toast(t('圖片產生失敗，請改用截圖','Couldn’t create the image — please take a screenshot')); });
   };
