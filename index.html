@@ -975,37 +975,19 @@ function pageSupport(){
     joinBlock('pieces_end')+
     '<button class="link" onclick="pageSafety()">'+t('翻到下一頁 →','Next page →')+'</button>');
 }
-/* 加入 Human Space Club：Email 送到 Kit 表單 9779228（和官網、依附測驗、HSP 同一張） */
-var KIT_FORM='https://app.kit.com/forms/9779228/subscriptions';
+/* 加入 Human Space Club：按下按鈕展開 Substack 官方訂閱框（Human Space 電子報） */
+var SUBSCRIBE_EMBED='https://itshumanspace001.substack.com/embed';
 function joinBlock(where){
   return '<button class="btn ghost" id="joinBtn" onclick="openJoin(\''+where+'\')">'+t('最新消息｜加入 Human Space Club','News | Join Human Space Club')+'</button>'+
-    '<form class="join-form" id="joinForm" onsubmit="return submitMail(event,\''+where+'\')" novalidate>'+
-      '<input class="field" id="mailInput" type="email" name="email_address" inputmode="email" autocomplete="email" placeholder="you@example.com" aria-label="Email" required>'+
-      '<button class="btn" id="mailBtn" type="submit">'+t('加入','Join')+'</button>'+
-      '<p class="join-consent">'+t('隨時可以取消訂閱','Unsubscribe anytime')+'</p>'+
-    '</form><p class="join-msg" id="mailMsg"></p>';
+    '<div class="join-form" id="joinForm"></div>';
 }
 function openJoin(where){
   track('join_open',{location:where});
   document.getElementById('joinBtn').style.display='none';
-  document.getElementById('joinForm').classList.add('open');
-  var i=document.getElementById('mailInput'); if(i) i.focus();
-}
-function submitMail(ev,where){
-  if(ev) ev.preventDefault();
-  var inp=document.getElementById('mailInput'), btn=document.getElementById('mailBtn'), msg=document.getElementById('mailMsg'), form=document.getElementById('joinForm');
-  var email=(inp.value||'').trim();
-  msg.className='join-msg'; msg.textContent='';
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ msg.className='join-msg err'; msg.textContent=t('這個 Email 好像不太對，再檢查一下','That email doesn’t look right'); inp.focus(); return false; }
-  btn.disabled=true; btn.textContent=t('送出中…','Sending…');
-  var body=function(){ var f=new FormData(); f.append('email_address',email); f.append('referrer',location.origin+location.pathname+'?from='+where); return f; };
-  var done=function(){ track('email_signup',{location:where}); form.classList.remove('open'); msg.className='join-msg'; msg.innerHTML=t('收到了，謝謝你 🧩<br>記得到信箱點確認信','Got it, thank you 🧩<br>Check your inbox to confirm'); };
-  var fail=function(){ track('email_error',{location:where}); btn.disabled=false; btn.textContent=t('加入','Join'); msg.className='join-msg err'; msg.textContent=t('沒有送出去，請再試一次','It didn’t go through, please try again'); };
-  fetch(KIT_FORM,{method:'POST',body:body(),headers:{'Accept':'application/json'}})
-    .then(function(r){ return r.json().catch(function(){ return {status: r.ok?'success':'failed'}; }); })
-    .then(function(j){ if(j && (j.status==='success' || j.status==='quarantined')) done(); else fail(); })
-    .catch(function(){ fetch(KIT_FORM,{method:'POST',mode:'no-cors',body:body()}).then(done,fail); }); // 跨網域讀不到回應時，改用不讀回應的方式送出
-  return false;
+  var box=document.getElementById('joinForm');
+  box.innerHTML='<iframe src="'+SUBSCRIBE_EMBED+'" title="Human Space Club" width="480" height="320" frameborder="0" scrolling="no" style="display:block;width:100%;height:320px;border:1px solid var(--sand);border-radius:14px;background:#fff;margin:8px 0 4px"></iframe>'+
+    '<p class="join-consent">'+t('訂閱由 Substack 處理，免費，隨時可以取消','Handled by Substack. Free, unsubscribe anytime')+'</p>';
+  box.classList.add('open');
 }
 function pageSafety(){
   view(pageSafety,arguments);
